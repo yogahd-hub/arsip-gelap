@@ -174,7 +174,7 @@ def rapikan_waktu(wa, x, sr):
                 acc += b - a
             return seg[-1][1]
         for k, (si, w, _, _) in enumerate(sent):
-            out.append((si, w, round(at(wts[k] + 1e-4), 3), round(at(wts[k + 1]), 3)))
+            out.append((si, w, round(float(at(wts[k] + 1e-4)), 3), round(float(at(wts[k + 1])), 3)))
         prev_end = e1
     res = [[] for _ in wa]
     for si, w, a, b in out: res[si].append((w, a, b))
@@ -448,6 +448,7 @@ def particles(img, t, kind):
 
 def grade(f, fxs, local_t, t, k):
     fx = G["fx"]; gaya = G["gaya"]
+    f = f.astype(np.float32, copy=False)
     sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.82)
     lum = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
     f = cv2.addWeighted(f, sat, cv2.merge([lum, lum, lum]), 1 - sat, 0)
@@ -726,6 +727,7 @@ def main(path):
     vo, words = make_vo(S, work, name)
     x, sr = load_wav(vo); vo_dur = len(x) / sr
     st, en, total = timeline(S, words, vo_dur)
+    st = [float(v) for v in st]; en = [float(v) for v in en]; total = float(total)
     print(f"[vo] {vo_dur:.1f} dtk, video {total:.1f} dtk", flush=True)
     paths = IMG.get_images(S, name, work)
     dpaths, srcs = [], []
