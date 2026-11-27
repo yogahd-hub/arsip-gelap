@@ -59,7 +59,8 @@
    "fx": [
     "fog"
    ],
-   "img": "a single canvas tent glowing faintly on a bare windswept mountain slope at night, huge dark mountain looming above, low clouds"
+   "img": "a single canvas tent glowing faintly on a bare windswept mountain slope at night, huge dark mountain looming above, low clouds",
+   "suara": "bisik"
   },
   {
    "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.",
@@ -110,7 +111,8 @@
     "glitch",
     "red"
    ],
-   "img": "deep snowy ravine with a frozen stream at the bottom, seen from above at night, search party lanterns far away on the rim"
+   "img": "deep snowy ravine with a frozen stream at the bottom, seen from above at night, search party lanterns far away on the rim",
+   "suara": "dalam"
   },
   {
    "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.",
@@ -122,7 +124,8 @@
    "fx": [
     "dust"
    ],
-   "img": "old Soviet case file folder with a red stamp on a wooden desk under a single desk lamp, cigarette smoke, 1959 office, dark"
+   "img": "old Soviet case file folder with a red stamp on a wooden desk under a single desk lamp, cigarette smoke, 1959 office, dark",
+   "suara": "radio"
   },
   {
    "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.",
@@ -148,7 +151,8 @@
     "fog",
     "snow"
    ],
-   "img": "silhouette of a single hiker standing at the edge of a dark pine forest at night, looking into the darkness, snow falling"
+   "img": "silhouette of a single hiker standing at the edge of a dark pine forest at night, looking into the darkness, snow falling",
+   "suara": "bisik"
   }
  ],
  "caption": "Februari 1959, sembilan pendaki tewas di Pegunungan Ural. Tenda robek dari dalam, sepatu tertinggal, empat jasad di jurang, dan jejak radiasi. Kasus ditutup dengan satu kalimat: kekuatan alam yang tak tertahankan. Ini Berkas 01: Celah Dyatlov.",

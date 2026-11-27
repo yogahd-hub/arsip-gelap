@@ -45,7 +45,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 ```
 
 ## Aturan penulisan
-1. **±1 menit: 10–12 scene, 130–160 kata narasi** (kalimat pendek & padat, tiap kata membawa informasi). Cerita harus berbobot, bukan ringkasan:
+1. **1–2 menit: 10–20 scene, 140–280 kata narasi** (kalimat pendek & padat, tiap kata membawa informasi). Cerita harus berbobot, bukan ringkasan:
    - sebut **siapa** (nama asli), **kapan**, **di mana** dengan spesifik;
    - susun **kronologi** yang jelas, tiap scene membawa satu fakta/detail baru (bukan pengulangan atau kalimat perasaan);
    - masukkan **detail janggal yang konkret** (benda, angka, jarak, kutipan dokumen) yang bikin penonton berhenti scroll;
@@ -70,6 +70,8 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 - `gaya`: `lukisan` (lukisan minyak gelap), `manhwa` (komik horor), `foto` (foto film found-footage), `vhs` (rekaman kamera 90-an, ada REC), `sketsa` (arang di kertas tua), `noir` (hitam putih).
 - `cam`: `zoom_in`, `zoom_out`, `push` (mendekat makin cepat), `pan_left`, `pan_right`, `pan_up`, `pan_down`, `drift`. Kosong = otomatis bergantian.
 - `fx`: `fog` (kabut), `rain` (hujan), `snow` (salju), `ash` (bara/abu naik), `dust` (debu melayang), `flicker` (lampu berkedip), `glitch`, `shake` (guncang), `handheld` (kamera tangan), `red` (rona merah). Maks 2–3 per scene.
+- `suara` (per scene): `normal`, `bisik` (berbisik), `dalam` (berat/menyeramkan), `gema` (seperti di lorong/gua), `radio` (rekaman lama/dokumen/kutipan). Pakai 2–4 kali per video di momen yang pas, misalnya `bisik` untuk kalimat paling seram atau pertanyaan penutup, `radio` untuk kutipan dokumen resmi.
+- Backsound: default `musik/default.mp3`, mulai detik 5, selalu di bawah suara narasi. Ganti untuk satu video: `"musik": "musik/nama-file.mp3"` (upload dulu ke folder `musik/`). Tanpa musik: `"musik": "tanpa"`. Opsi lain: `"musik_mulai": 5`, `"musik_dari": 0` (mulai dari detik ke berapa di lagunya), `"musik_volume": 1.0` (0.5 = lebih pelan). Ganti backsound semua video: timpa file `musik/default.mp3`.
 - `3d`: kekuatan efek kedalaman 3D (0 = mati, 1 = normal, 1.5 = kuat). Bisa per video atau per scene.
 - Suara wanita (default): Gemini `voice` `Gacrux` (dewasa, bercerita); alternatif `Achernar` (lembut), `Vindemiatrix` (pelan), `Kore` (tegas). Tanpa API key otomatis Edge TTS (Gadis). Paksa Edge: `"tts": "edge"`.
 

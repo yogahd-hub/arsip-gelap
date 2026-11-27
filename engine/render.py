@@ -116,7 +116,67 @@ def make_vo(S, work, name):
     wa = WT.align(texts, full)
     if not wa:
         raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
-    return seram(S, full), wa
+    return seram(S, variasi(S, full, wa)), wa
+
+
+VARIASI = ("normal", "bisik", "dalam", "gema", "radio")
+
+
+def _whisper(x, sr):
+    """Bisikan: amplop spektrum suara dipakai untuk 'mewarnai' desis (noise vocoder) -> terdengar seperti berbisik."""
+    n, hop = 512, 128
+    win = np.hanning(n).astype(np.float32)
+    pad = np.concatenate([np.zeros(n), x, np.zeros(n)]).astype(np.float32)
+    frames = np.lib.stride_tricks.sliding_window_view(pad, n)[::hop] * win
+    X = np.fft.rfft(frames, axis=1)
+    mag = np.abs(X)
+    k = 9; ker = np.ones(k) / k
+    mag = np.apply_along_axis(lambda m: np.convolve(m, ker, mode="same"), 1, mag)   # buang harmonik nada -> desis
+    rng = np.random.default_rng(3)
+    Y = mag * np.exp(1j * rng.uniform(0, 2 * np.pi, mag.shape))
+    y = np.fft.irfft(Y, n=n, axis=1) * win
+    out = np.zeros(len(pad) + n, np.float32)
+    for i, fr in enumerate(y): out[i * hop:i * hop + n] += fr
+    out = out[n:n + len(x)] / (np.sum(win ** 2) / hop)
+    # sedikit suara asli (frekuensi tinggi) agar kata tetap jelas
+    hp = x - np.convolve(x, np.ones(12) / 12, mode="same")
+    y = 0.85 * out + 0.35 * hp
+    return y / (np.abs(y).max() + 1e-9) * np.abs(x).max() * 0.85
+
+
+def variasi(S, vo_path, words):
+    """Ganti warna suara per scene: "suara": "bisik" | "dalam" | "gema" | "radio" (default normal). Durasi tetap."""
+    want = {sc.get("suara", "normal") for sc in S["scenes"]} - {"normal"}
+    if not want: return vo_path
+    x, sr = load_wav(vo_path)
+    ver = {}
+    flt = {"dalam": f"asetrate={sr}*0.8,aresample={sr},atempo=1.25,lowpass=f=5000,volume=1.3",
+           "gema": "aecho=0.8:0.88:420|780:0.35|0.22",
+           "radio": "highpass=f=450,lowpass=f=2800,acrusher=bits=10:mix=0.35,volume=1.4"}
+    for v in want:
+        if v == "bisik":
+            ver[v] = _whisper(x, sr)
+        elif v in flt:
+            tmp = vo_path[:-4] + f"_{v}.wav"
+            sh("ffmpeg", "-y", "-loglevel", "error", "-i", vo_path, "-af", flt[v], "-ar", str(sr), "-ac", "1", tmp)
+            y, _ = load_wav(tmp); y = np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
+            ver[v] = y
+    rx = np.sqrt(np.mean(x[np.abs(x) > 0.02] ** 2)) + 1e-9
+    gain = {"bisik": 0.8, "radio": 0.9, "gema": 0.95, "dalam": 0.95}
+    for v in ver:                                             # samakan keras tiap variasi dengan suara asli
+        y = ver[v]; ry = np.sqrt(np.mean(y[np.abs(y) > 0.01] ** 2)) + 1e-9
+        ver[v] = np.clip(y * rx / ry * gain.get(v, 1), -1, 1)
+    out = x.copy(); fade = int(0.04 * sr)
+    for sc, ws in zip(S["scenes"], words):
+        v = sc.get("suara", "normal")
+        if v not in ver or not ws: continue
+        a = max(0, int((ws[0][1] - 0.06) * sr)); b = min(len(x), int((ws[-1][2] + 0.25) * sr))
+        env = np.ones(b - a, np.float32); f = min(fade, (b - a) // 2)
+        env[:f] = np.linspace(0, 1, f); env[-f:] = np.linspace(1, 0, f)
+        out[a:b] = out[a:b] * (1 - env) + ver[v][a:b] * env
+    p2 = vo_path[:-4] + "_var.wav"; save_wav(p2, out, sr)
+    print(f"[vo] variasi suara: {sorted(want)}", flush=True)
+    return p2
 
 
 def seram(S, full):
@@ -423,6 +483,34 @@ def lp(x, n):
     return np.convolve(x, np.ones(n) / n, mode="same")
 
 
+def musik(S, n, SR, V, t):
+    """Backsound: "musik": path (default musik/default.mp3) atau "tanpa". Mulai "musik_mulai" detik (default 5),
+    dari detik "musik_dari" lagu (default 0), volume "musik_volume" (default 1). Selalu di bawah suara narasi."""
+    path = S.get("musik", "musik/default.mp3")
+    if not path or path == "tanpa" or not os.path.exists(path):
+        if path not in ("tanpa", None, ""): print(f"::warning::File musik {path} tidak ada, video tanpa backsound", flush=True)
+        return None
+    tmp = f"/tmp/musik_{os.getpid()}.wav"
+    sh("ffmpeg", "-y", "-loglevel", "error", "-ss", str(S.get("musik_dari", 0)), "-i", path, "-ac", "1", "-ar", str(SR), tmp)
+    m, _ = load_wav(tmp)
+    start = int(float(S.get("musik_mulai", 5.0)) * SR)
+    if start >= n or len(m) < SR: return None
+    need = n - start
+    m = np.tile(m, need // len(m) + 1)[:need]
+    # keras musik diukur dari keras narasi: rata-rata 15 dB di bawah VO, turun lagi saat VO bicara
+    act = np.abs(V) > 0.02
+    vo_rms = np.sqrt(np.mean(V[act] ** 2)) if act.any() else 0.1
+    m_rms = np.sqrt(np.mean(m ** 2)) + 1e-9
+    m = m / m_rms * vo_rms * 10 ** (-15 / 20) * float(S.get("musik_volume", 1.0))
+    talk = np.clip(lp(np.abs(V), 6000) * 8, 0, 1)[start:]
+    m = m * (1 - 0.5 * talk)                                  # ducking ±6 dB saat narasi
+    m = np.clip(m, -0.5 * np.abs(V).max(), 0.5 * np.abs(V).max())
+    tt = np.arange(need) / SR
+    m = m * np.clip(tt / 2.0, 0, 1) * np.clip((need / SR - tt) / 1.5, 0, 1)
+    M = np.zeros(n); M[start:] = m
+    return M
+
+
 def mix_audio(S, vo_path, st, total, out):
     SR = 44100
     vo, sr = load_wav(vo_path)
@@ -460,7 +548,9 @@ def mix_audio(S, vo_path, st, total, out):
                 add(np.sign(rng.standard_normal(L // 40 + 1)).repeat(40)[:L] * 0.18 * np.exp(-np.arange(L) / SR * 8), at)
     if S["scenes"][0].get("hit"): add(np.sin(2 * np.pi * (34 + 70 * np.exp(-np.arange(int(1.5 * SR)) / SR * 9)) * np.arange(int(1.5 * SR)) / SR) * np.exp(-np.arange(int(1.5 * SR)) / SR * 2.2), st[0])
     duck = 1 - 0.45 * np.clip(lp(np.abs(V), 4000) * 6, 0, 1)
-    mix = V + bed * duck + fx * 0.5
+    M = musik(S, n, SR, V, t)
+    if M is not None: bed = bed * 0.45                       # ada musik: dengung dikecilkan agar tidak bertumpuk
+    mix = V + bed * duck + fx * 0.5 + (M if M is not None else 0)
     mix *= np.minimum(1, np.minimum(t / 0.3, (total - t) / 0.8))
     mix = mix / (np.abs(mix).max() + 1e-9) * 0.95
     save_wav(out, mix, SR)
