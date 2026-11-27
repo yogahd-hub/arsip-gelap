@@ -63,7 +63,7 @@ jobs:
         run: |
           # ffmpeg biasanya sudah ada di runner; apt hanya dipakai bila belum (gangguan repo pihak ketiga diabaikan)
           command -v ffmpeg || { sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg > /dev/null; }
-          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu
           pip install -q pillow numpy opencv-python-headless faster-whisper stable-ts edge-tts transformers
 
       - name: Render

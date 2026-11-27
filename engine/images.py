@@ -53,7 +53,7 @@ def _cloudflare(prompt, seed):
     import json, base64
     acc, tok = os.environ["CF_ACCOUNT_ID"].strip(), os.environ["CF_API_TOKEN"].strip()
     model = os.environ.get("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
-    body = json.dumps({"prompt": prompt + ", tall vertical framing, main subject centered", "steps": 8}).encode()
+    body = json.dumps({"prompt": prompt + ", tall vertical framing, main subject centered", "steps": 4}).encode()
     req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}", data=body,
                                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
     r = json.load(urllib.request.urlopen(req, timeout=120))
@@ -120,22 +120,22 @@ def get_images(S, name, work):
         prompt = build_prompt(S, sc)
         if offline:
             placeholder(i, prompt).save(out, quality=92); paths.append(out); continue
-        im = None
+        im = None; sumber = ""
         if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
             for attempt in range(3):
                 try:
-                    im = _cloudflare(prompt, base_seed + i * 13 + attempt * 1000); print(f"[gambar] scene {i + 1} Cloudflare ok", flush=True); break
+                    im = _cloudflare(prompt, base_seed + i * 13 + attempt * 1000); sumber = "cf"; print(f"[gambar] scene {i + 1} Cloudflare ok", flush=True); break
                 except Exception as e:
                     body = e.read().decode()[:200] if hasattr(e, "read") else ""
                     print(f"[gambar] Cloudflare gagal ({e} {body}); coba lagi", flush=True)
-                    if getattr(e, "code", 0) in (400, 401, 403): break      # salah input / token: tidak perlu diulang
+                    if getattr(e, "code", 0) in (400, 401, 403, 429): break  # salah input / kuota harian habis: tidak perlu diulang
                     time.sleep(5)
         for attempt in range(0 if im else 6):
             wait = (4 if key else 50) - (time.time() - last_net)
             if wait > 0: time.sleep(wait)
             try:
                 last_net = time.time()
-                im = _fetch(prompt, base_seed + i * 13 + attempt * 1000, key)
+                im = _fetch(prompt, base_seed + i * 13 + attempt * 1000, key); sumber = "key" if key else "anon"
                 break
             except Exception as e:
                 print(f"[gambar] scene {i + 1} gagal ({e}); coba lagi", flush=True)
@@ -148,7 +148,10 @@ def get_images(S, name, work):
                 continue
             raise SystemExit(f"Gambar scene 1 gagal dibuat. Coba render ulang, atau upload gambar/{name}/1.jpg")
         im.save(out, quality=94)
-        os.makedirs(f"gambar-ai/{name}", exist_ok=True); im.save(keep, quality=92)
+        if sumber != "anon":                                   # gambar ber-watermark tidak disimpan permanen
+            os.makedirs(f"gambar-ai/{name}", exist_ok=True); im.save(keep, quality=92)
+        else:
+            print(f"::warning::Scene {i + 1} memakai Pollinations tanpa key (ada watermark). Kuota Cloudflare harian mungkin habis; render ulang besok setelah jam 07.00 WIB.", flush=True)
         open(f"{work}/img/{i + 1:02d}.txt", "w").write(prompt)
         print(f"[gambar] scene {i + 1} ok {im.size}", flush=True)
         paths.append(out)
