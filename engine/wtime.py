@@ -10,7 +10,7 @@ LAST_RATIO = 0.0
 def _norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
-def listen(wav, prompt=None):
+def listen(wav, prompt=None, lang="id"):
     from faster_whisper import WhisperModel
     name = os.environ.get("WHISPER_MODEL", "medium")
     m = WhisperModel(name, device="cpu", compute_type="int8")
@@ -32,7 +32,7 @@ def listen(wav, prompt=None):
 def align(scene_texts, wav, lang="id"):
     """Per adegan: [(kata_naskah, mulai, selesai)], waktu absolut di wav. None bila gagal."""
     try:
-        heard = listen(wav, " ".join(scene_texts)[:600])
+        heard = listen(wav, " ".join(scene_texts)[:600], lang)
     except Exception as e:
         print(f"[whisper] dilewati: {e}", flush=True); return None
     if len(heard) < 3: return None
