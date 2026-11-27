@@ -10,6 +10,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 sys.path.insert(0, os.path.dirname(__file__))
 import images as IMG
+import depth as DEP
+import cv2
 
 W, H, FPS = 1080, 1920, 30
 LEAD, TAIL = 0.35, 1.2
@@ -50,11 +52,11 @@ def full_text(S):
 
 
 def edge_tts(S, out):
-    voice = S.get("edge_voice", "id-ID-ArdiNeural")
+    voice = S.get("edge_voice", "id-ID-GadisNeural")
     mp3 = out[:-4] + ".mp3"
     print(f"[vo] Edge TTS {voice}", flush=True)
     sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "-8%"),
-       "--pitch", S.get("edge_pitch", "-6Hz"), "--text", full_text(S), "--write-media", mp3)
+       "--pitch", S.get("edge_pitch", "-2Hz"), "--text", full_text(S), "--write-media", mp3)
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", out)
 
 
@@ -65,8 +67,8 @@ def gemini_tts(S, out):
     for m in ([S["tts_model"]] if S.get("tts_model") else TTS_MODELS):
         for attempt in range(3):
             try:
-                print(f"[vo] Gemini {m} suara {S.get('voice', 'Algenib')} (percobaan {attempt + 1})", flush=True)
-                G.tts(text, out, voice=S.get("voice", "Algenib"), model=m); return
+                print(f"[vo] Gemini {m} suara {S.get('voice', 'Gacrux')} (percobaan {attempt + 1})", flush=True)
+                G.tts(text, out, voice=S.get("voice", "Gacrux"), model=m); return
             except Exception as e:
                 last = e; code = getattr(e, "code", None)
                 body = e.read().decode()[:300] if hasattr(e, "read") else ""
@@ -180,7 +182,12 @@ def cam_box(cam, p, iw, ih, shake=(0, 0)):
     elif cam == "drift": z, cx, cy = 1.12 + 0.03 * np.sin(p * 3), 0.5 + 0.03 * np.sin(p * 4.1), 0.5 + 0.03 * np.cos(p * 3.3)
     bw, bh = iw / z, ih / z
     x0 = np.clip(cx * iw - bw / 2 + shake[0], 0, iw - bw); y0 = np.clip(cy * ih - bh / 2 + shake[1], 0, ih - bh)
-    return (x0, y0, x0 + bw, y0 + bh)
+    return (x0, y0, x0 + bw, y0 + bh), cx, cy, z
+
+
+def cam_mid(cam):
+    _, cx, cy, z = cam_box(cam, 0.5, 1000, 1000)
+    return cx, cy, z
 
 
 # ============================== FRAME ==============================
@@ -189,13 +196,21 @@ G = {}
 
 def init_worker(job):
     G.update(job)
-    G["imgs"] = []
-    for p in job["img_paths"]:
+    G["src"] = []
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    G["uu"], G["vv"] = xx, yy
+    for p, dp in zip(job["img_paths"], job["depth_paths"]):
+        if os.path.isdir(p):                                  # klip video (sudah dipecah jadi frame)
+            G["src"].append({"clip": sorted(os.listdir(p)), "dir": p}); continue
         im = Image.open(p).convert("RGB")
-        s = max(W * 1.08 / im.width, H * 1.08 / im.height)    # sedikit lebih besar dari layar agar bisa digeser
-        im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
-        G["imgs"].append(im)
+        s = max(W * 1.18 / im.width, H * 1.18 / im.height)   # sedikit lebih besar dari layar agar bisa digeser
+        size = (int(im.width * s), int(im.height * s))
+        img = np.asarray(im.resize(size, Image.LANCZOS))
+        dep = np.asarray(Image.open(dp).convert("L").resize(size, Image.BICUBIC), np.float32) / 255
+        G["src"].append({"img": img, "dep": dep})
     G["fx"] = prep_fx(job["seed"])
+    rng = np.random.default_rng(job["seed"] + 5)
+    G["parts"] = rng.random((140, 4)).astype(np.float32)      # x, y, kedalaman, fase
 
 
 def scene_at(t):
@@ -215,9 +230,50 @@ def render_scene_img(i, t, k):
         shake = (rng.normal(0, amp), rng.normal(0, amp))
     elif "handheld" in fxs or G["gaya"] in ("foto", "vhs"):
         shake = (6 * np.sin(t * 1.7) + 3 * np.sin(t * 4.3), 5 * np.cos(t * 1.3) + 2 * np.sin(t * 3.7))
-    im = G["imgs"][i]
-    box = cam_box(sc.get("cam") or CAMS[i % len(CAMS)], p, im.width, im.height, shake)
-    return np.asarray(im.resize((W, H), Image.BICUBIC, box=box), np.float32), fxs, t - a
+    src = G["src"][i]; cam = sc.get("cam") or CAMS[i % len(CAMS)]
+    if "clip" in src:                                         # klip video: ambil frame sesuai waktu (bolak-balik bila kurang)
+        n = len(src["clip"]); j = int((t - a) * FPS)
+        j = j % (2 * n - 2) if n > 1 else 0; j = j if j < n else 2 * n - 2 - j
+        fr = cv2.cvtColor(cv2.imread(os.path.join(src["dir"], src["clip"][j])), cv2.COLOR_BGR2RGB)
+        ih, iw = fr.shape[:2]
+        (x0, y0, x1, y1), _, _, _ = cam_box("zoom_in" if cam != "zoom_out" else cam, p * 0.5, iw, ih, shake)
+        out = cv2.resize(fr[int(y0):int(y1), int(x0):int(x1)], (W, H), interpolation=cv2.INTER_LINEAR)
+        return out.astype(np.float32), fxs, t - a
+    img, dep = src["img"], src["dep"]; ih, iw = dep.shape
+    (x0, y0, x1, y1), cx, cy, z = cam_box(cam, p, iw, ih, shake)
+    sc_ = (x1 - x0) / W
+    sx = (x0 + G["uu"] * sc_).astype(np.float32); sy = (y0 + G["vv"] * sc_).astype(np.float32)
+    d = cv2.remap(dep, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    d = d - 0.35                                               # bidang fokus: yang lebih jauh bergeser berlawanan
+    mx, my, mz = cam_mid(cam)
+    g = float(sc.get("3d", G.get("depth3d", 1.0)))
+    # gerak kamera menghasilkan geseran berbeda untuk dekat vs jauh (parallax) + ayunan halus agar selalu terasa 3D
+    ox = (cx - mx) * iw * 0.55 * g + 16 * g * np.sin(t * 0.8 + i)
+    oy = (cy - my) * ih * 0.55 * g + 10 * g * np.cos(t * 0.6 + i)
+    sx = sx + d * ox; sy = sy + d * oy
+    if abs(z - mz) > 1e-3:                                    # zoom: yang dekat membesar lebih cepat (dolly)
+        ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
+        f = 1 + 1.6 * g * d * (z - mz)
+        sx = ccx + (sx - ccx) / f; sy = ccy + (sy - ccy) / f
+    out = cv2.remap(img, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    return out.astype(np.float32), fxs, t - a
+
+
+def particles(img, t, kind):
+    d = ImageDraw.Draw(img, "RGBA")
+    for x0, y0, z, ph in G["parts"]:
+        if kind == "snow":
+            y = (y0 * H + t * (60 + 180 * z)) % H; x = (x0 * W + 25 * z * np.sin(t * 0.9 + ph * 6)) % W
+            r, col = 1.5 + 5 * z ** 2, (235, 240, 250)
+        elif kind == "ash":
+            y = (y0 * H - t * (30 + 90 * z)) % H; x = (x0 * W + 30 * np.sin(t * 0.7 + ph * 6)) % W
+            r, col = 1.2 + 3 * z ** 2, (255, 150, 70)
+        else:   # dust
+            y = (y0 * H + 15 * np.sin(t * 0.4 + ph * 6)) % H; x = (x0 * W + t * (8 + 20 * z)) % W
+            r, col = 1 + 2.5 * z ** 2, (230, 220, 200)
+        al = int(60 + 150 * z)
+        if r > 3: d.ellipse([x - r * 1.8, y - r * 1.8, x + r * 1.8, y + r * 1.8], fill=col + (al // 4,))
+        d.ellipse([x - r, y - r, x + r, y + r], fill=col + (al,))
 
 
 def grade(f, fxs, local_t, t, k):
@@ -314,10 +370,22 @@ def make_frame(k):
     if i > 0 and lt < 0.3 and not G["scenes"][i].get("hit"):
         g, _, _ = render_scene_img(i - 1, t, k)
         a = ease(lt / 0.3); f = f * a + g * (1 - a)
+    if G["scenes"][i].get("hit") and lt < 0.3:                                   # blur zoom saat kaget
+        acc = f.copy()
+        for zf in (1.03, 1.07):
+            big = cv2.resize(f, None, fx=zf, fy=zf, interpolation=cv2.INTER_LINEAR)
+            yy0, xx0 = (big.shape[0] - H) // 2, (big.shape[1] - W) // 2
+            acc += big[yy0:yy0 + H, xx0:xx0 + W]
+        a = 1 - lt / 0.3; f = f * (1 - a) + acc / 3 * a
     f = grade(f, fxs, lt, t, k)
     if G["scenes"][i].get("hit") and lt < 0.12: f = f * 0.3 + 255 * 0.7          # kilat putih
+    if G["scenes"][i].get("hit") and lt < 1.2:                                    # denyut merah di tepi
+        pul = (1 - lt / 1.2) * (0.5 + 0.5 * np.sin(lt * 14))
+        f = f + (1 - G["fx"]["vig"]) * np.array([170, 0, 10], np.float32) * pul * 0.8
     if t > G["total"] - 0.6: f = f * max(0, (G["total"] - t) / 0.6)
     img = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8))
+    sc = G["scenes"][i]; kinds = [x for x in ("snow", "ash", "dust") if x in set(sc.get("fx", [])) | set(G.get("fx_all", []))]
+    for kd in kinds: particles(img, t, kd)
     return np.asarray(overlay(img, t, k).convert("RGB")).tobytes()
 
 
@@ -411,13 +479,26 @@ def main(path):
     st, en, total = timeline(S, words, vo_dur)
     print(f"[vo] {vo_dur:.1f} dtk, video {total:.1f} dtk", flush=True)
     paths = IMG.get_images(S, name, work)
+    dpaths, srcs = [], []
+    for j, pth in enumerate(paths):
+        if pth.endswith((".mp4", ".mov", ".webm")):
+            cd = f"{work}/clip{j + 1:02d}"; os.makedirs(cd, exist_ok=True)
+            if not os.listdir(cd):
+                sh("ffmpeg", "-y", "-loglevel", "error", "-i", pth, "-an", "-vf",
+                   f"fps={FPS},scale={int(W * 1.12)}:{int(H * 1.12)}:force_original_aspect_ratio=increase,crop={int(W * 1.12)}:{int(H * 1.12)}",
+                   "-q:v", "3", f"{cd}/%05d.jpg")
+            srcs.append(cd); dpaths.append(None)
+        else:
+            srcs.append(pth); dpaths.append(DEP.make(pth, f"{work}/img/{j + 1:02d}_depth.png"))
+    paths = srcs
+    print("[3d] peta kedalaman siap", flush=True)
     chunks = [{"w": c, "a": c[0][1] - 0.05, "b": 0} for c in caption_chunks(words)]
     for j, c in enumerate(chunks):
         c["b"] = chunks[j + 1]["a"] if j + 1 < len(chunks) else c["w"][-1][2] + 0.6
         c["b"] = min(c["b"], c["w"][-1][2] + 0.9)
     hl = {w.lower() for sc in S["scenes"] for w in sc.get("hl", [])}
     accent = S.get("warna") or ACCENTS[(int(S.get("no", 1)) - 1) % len(ACCENTS)]
-    job = {"S": S, "scenes": S["scenes"], "st": st, "en": en, "total": total, "img_paths": paths,
+    job = {"S": S, "scenes": S["scenes"], "st": st, "en": en, "total": total, "img_paths": paths, "depth_paths": dpaths, "depth3d": S.get("3d", 1.0),
            "seed": int(S.get("no", 1)), "gaya": S.get("gaya", "lukisan"), "chunks": chunks, "hl": hl,
            "accent": list(accent), "fx_all": S.get("fx_semua", [])}
     mix = f"{work}/mix.wav"; mix_audio(S, vo, st, total, mix)
@@ -433,7 +514,9 @@ def main(path):
             if k % (FPS * 10) == 0: print(f"[render] {k / FPS:.0f}/{total:.0f} dtk", flush=True)
     ff.stdin.close(); ff.wait()
     if ff.returncode: raise SystemExit("ffmpeg gagal")
-    make_cover(S, paths[S.get("cover_scene", 0)], accent, f"{out}/cover.jpg")
+    cov = paths[S.get("cover_scene", 0)]
+    if os.path.isdir(cov): cov = os.path.join(cov, sorted(os.listdir(cov))[len(os.listdir(cov)) // 2])
+    make_cover(S, cov, accent, f"{out}/cover.jpg")
     write_caption(S, f"{out}/caption.txt")
     print(f"[selesai] {mp4} ({time.time() - t0:.0f} dtk)", flush=True)
 

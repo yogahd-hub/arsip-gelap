@@ -2,9 +2,10 @@
 
 Naskah JSON → video 9:16 siap upload, dirender gratis di GitHub Actions.
 
-Beda dengan mesin Kisah Setelah Dunia: **setiap scene mendapat gambar AI baru** dari prompt (Pollinations, gratis),
-jadi tidak ada dua video yang gambarnya sama. Gambar lalu dihidupkan dengan gerak kamera, kabut, hujan,
-lampu berkedip, glitch, guncangan, grain film, dan suara latar seram yang dibuat otomatis.
+Beda dengan mesin Kisah Setelah Dunia: **setiap scene mendapat gambar AI baru** dari prompt, jadi tidak ada dua video
+yang gambarnya sama. Gambar dihidupkan dengan **efek 3D** (peta kedalaman Depth Anything V2: benda dekat bergeser
+lebih jauh dari latar), gerak kamera, salju/abu/debu, kabut, hujan, lampu berkedip, glitch, blur kaget + denyut merah,
+grain film, narasi suara wanita, dan suara latar seram yang dibuat otomatis. Semua gratis.
 
 ## Alur
 1. Tempel `CHECKPOINT.md` ke AI mana pun → minta naskah.
@@ -14,8 +15,10 @@ lampu berkedip, glitch, guncangan, grain film, dan suara latar seram yang dibuat
 ## Opsional
 - **Secrets** (Settings → Secrets and variables → Actions):
   - `GEMINI_API_KEY` → suara Gemini. Tanpa ini memakai Edge TTS gratis.
-  - `POLLINATIONS_KEY` → gambar lebih cepat & tanpa watermark (daftar gratis di enter.pollinations.ai).
-- Gambar sendiri (Meta AI, Google Flow, dll): `gambar/<nama>/<nomor-scene>.jpg`.
+  - `CF_ACCOUNT_ID` + `CF_API_TOKEN` → gambar dari Cloudflare Workers AI (FLUX.1 schnell): gratis 10.000 neuron/hari
+    (±100+ gambar), tanpa watermark. **Disarankan.**
+  - `POLLINATIONS_KEY` → cadangan; tanpa key: 1 gambar/45 detik + watermark kecil.
+- Gambar/klip sendiri (Google Flow: Nano Banana / Veo): `gambar/<nama>/<nomor-scene>.jpg` atau `.mp4`.
 - Suara sendiri: `suara/<nama>.wav` (bacaan harus sama persis dengan naskah).
 
 ## Isi folder

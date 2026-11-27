@@ -3,7 +3,7 @@ import json, re, sys
 
 GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir"}
 CAM = {"zoom_in", "zoom_out", "push", "pan_left", "pan_right", "pan_up", "pan_down", "drift"}
-FX = {"fog", "rain", "flicker", "glitch", "shake", "handheld", "red"}
+FX = {"fog", "rain", "flicker", "glitch", "shake", "handheld", "red", "snow", "ash", "dust"}
 
 def check(p):
     err = []

@@ -30,7 +30,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
  "title": "Baris Satu|Baris Dua", "hook": "Kalimat penasaran pendek",
  "gaya": "lukisan", "latar": "setting umum dalam bahasa Inggris (tempat, tahun)", "cover_scene": 2,
  "tokoh": "opsional: deskripsi fisik tokoh utama dalam bahasa Inggris",
- "voice": "Algenib",
+ "voice": "Gacrux", "3d": 1.0,
  "scenes": [
   {"text": "Narasi pendek.", "hl": ["kata"], "kw": "KATA BESAR", "hit": true, "cam": "push", "fx": ["fog"],
    "img": "prompt gambar bahasa Inggris, deskripsikan adegan dengan jelas"},
@@ -56,12 +56,13 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 ## Pilihan
 - `gaya`: `lukisan` (lukisan minyak gelap), `manhwa` (komik horor), `foto` (foto film found-footage), `vhs` (rekaman kamera 90-an, ada REC), `sketsa` (arang di kertas tua), `noir` (hitam putih).
 - `cam`: `zoom_in`, `zoom_out`, `push` (mendekat makin cepat), `pan_left`, `pan_right`, `pan_up`, `pan_down`, `drift`. Kosong = otomatis bergantian.
-- `fx`: `fog` (kabut), `rain` (hujan), `flicker` (lampu berkedip), `glitch`, `shake` (guncang), `handheld` (kamera tangan), `red` (rona merah).
-- Suara: Gemini `voice` (default `Algenib` serak; alternatif `Enceladus` berbisik, `Charon` tenang). Tanpa API key otomatis Edge TTS (Ardi). Paksa Edge: `"tts": "edge"`.
+- `fx`: `fog` (kabut), `rain` (hujan), `snow` (salju), `ash` (bara/abu naik), `dust` (debu melayang), `flicker` (lampu berkedip), `glitch`, `shake` (guncang), `handheld` (kamera tangan), `red` (rona merah). Maks 2–3 per scene.
+- `3d`: kekuatan efek kedalaman 3D (0 = mati, 1 = normal, 1.5 = kuat). Bisa per video atau per scene.
+- Suara wanita (default): Gemini `voice` `Gacrux` (dewasa, bercerita); alternatif `Achernar` (lembut), `Vindemiatrix` (pelan), `Kore` (tegas). Tanpa API key otomatis Edge TTS (Gadis). Paksa Edge: `"tts": "edge"`.
 
 ## Setelah JSON jadi (dikerjakan user)
 1. GitHub → folder `scripts` → Add file → Create new file → `b2-ep01.json` → tempel → Commit.
 2. Tunggu ±8–12 menit → tab **Releases** → unduh MP4, cover, caption.
-3. Ada gambar yang jelek? Upload gambar sendiri ke `gambar/b2-ep01/3.jpg` (angka = nomor scene) → otomatis render ulang.
+3. Ada gambar yang jelek, atau mau adegan kunci lebih hidup? Buat di Google Flow lalu upload ke `gambar/b2-ep01/3.jpg` (gambar Nano Banana) atau `gambar/b2-ep01/3.mp4` (klip video Veo, vertikal 9:16). Angka = nomor scene. Otomatis render ulang.
 4. Run merah? Buka run → baca baris `::error::` → minta AI memperbaiki JSON.
 5. Perbarui bagian **Status** di file ini.

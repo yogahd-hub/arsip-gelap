@@ -1,10 +1,13 @@
 """Gambar per adegan.
 
 Urutan sumber:
-1. Gambar buatan sendiri: gambar/<nama-naskah>/<nomor-scene>.jpg|png|webp (mulai 1). Selalu menang.
-2. Pollinations (gratis). Tanpa key: endpoint anonim, 1 gambar / 45 detik, ukuran 576x1024, ada watermark
+1. Buatan sendiri (mis. Google Flow): gambar/<nama-naskah>/<nomor-scene>.mp4|mov (klip video, mis. Veo)
+   atau .jpg|png|webp (gambar, mis. Nano Banana). Selalu menang.
+2. Cloudflare Workers AI (FLUX.1 schnell, gratis 10.000 neuron/hari ≈ 100+ gambar, tanpa watermark)
+   bila secret CF_ACCOUNT_ID dan CF_API_TOKEN diisi.
+3. Pollinations (gratis). Tanpa key: endpoint anonim, 1 gambar / 45 detik, ukuran 576x1024, ada watermark
    kecil, kadang "sibuk". Dengan secret POLLINATIONS_KEY (daftar gratis): lebih cepat, lebih besar, tanpa watermark.
-3. Kalau gagal semua: pakai ulang gambar adegan sebelumnya (dengan gerak kamera berbeda) + peringatan.
+4. Kalau gagal semua: pakai ulang gambar adegan sebelumnya (dengan gerak kamera berbeda) + peringatan.
 """
 import os, io, time, glob, urllib.request, urllib.parse
 import numpy as np
@@ -39,11 +42,26 @@ def build_prompt(S, sc):
 
 
 def _manual(name, i):
-    for ext in ("jpg", "jpeg", "png", "webp"):
+    for ext in ("mp4", "mov", "webm", "jpg", "jpeg", "png", "webp"):
         for p in (f"gambar/{name}/{i + 1}.{ext}", f"gambar/{name}/{i + 1:02d}.{ext}"):
             if os.path.exists(p):
                 return p
     return None
+
+
+def _cloudflare(prompt, seed):
+    import json, base64
+    acc, tok = os.environ["CF_ACCOUNT_ID"].strip(), os.environ["CF_API_TOKEN"].strip()
+    model = os.environ.get("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
+    body = json.dumps({"prompt": prompt + ", tall vertical framing, main subject centered", "steps": 8, "seed": seed}).encode()
+    req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}", data=body,
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+    r = json.load(urllib.request.urlopen(req, timeout=120))
+    im = Image.open(io.BytesIO(base64.b64decode(r["result"]["image"]))).convert("RGB")
+    w, h = im.size                                   # keluaran persegi -> potong tengah jadi 9:16
+    if w / h > 9 / 16:
+        nw = int(h * 9 / 16); im = im.crop(((w - nw) // 2, 0, (w - nw) // 2 + nw, h))
+    return im
 
 
 def _fetch(prompt, seed, key):
@@ -85,6 +103,9 @@ def get_images(S, name, work):
     for i, sc in enumerate(S["scenes"]):
         out = f"{work}/img/{i + 1:02d}.jpg"
         man = _manual(name, i)
+        if man and man.rsplit(".", 1)[1] in ("mp4", "mov", "webm"):
+            print(f"[gambar] scene {i + 1}: pakai klip video sendiri {man}", flush=True)
+            paths.append(man); continue
         if man:
             Image.open(man).convert("RGB").save(out, quality=94)
             print(f"[gambar] scene {i + 1}: pakai gambar sendiri {man}", flush=True)
@@ -95,7 +116,14 @@ def get_images(S, name, work):
         if offline:
             placeholder(i, prompt).save(out, quality=92); paths.append(out); continue
         im = None
-        for attempt in range(6):
+        if os.environ.get("CF_ACCOUNT_ID") and os.environ.get("CF_API_TOKEN"):
+            for attempt in range(3):
+                try:
+                    im = _cloudflare(prompt, base_seed + i * 13 + attempt * 1000); print(f"[gambar] scene {i + 1} Cloudflare ok", flush=True); break
+                except Exception as e:
+                    body = e.read().decode()[:200] if hasattr(e, "read") else ""
+                    print(f"[gambar] Cloudflare gagal ({e} {body}); coba lagi", flush=True); time.sleep(5)
+        for attempt in range(0 if im else 6):
             wait = (4 if key else 50) - (time.time() - last_net)
             if wait > 0: time.sleep(wait)
             try:
@@ -106,10 +134,11 @@ def get_images(S, name, work):
                 print(f"[gambar] scene {i + 1} gagal ({e}); coba lagi", flush=True)
                 time.sleep(10 if key else 30)
         if im is None:
-            if paths:
-                print(f"::warning::Gambar scene {i + 1} gagal dibuat, memakai gambar scene sebelumnya. "
+            prev = [p for p in paths if not p.endswith((".mp4", ".mov", ".webm"))]
+            if prev:
+                paths.append(prev[-1]); print(f"::warning::Gambar scene {i + 1} gagal dibuat, memakai gambar scene sebelumnya. "
                       f"Bisa diganti manual: upload gambar/{name}/{i + 1}.jpg lalu render ulang.", flush=True)
-                Image.open(paths[-1]).save(out); paths.append(out); continue
+                continue
             raise SystemExit(f"Gambar scene 1 gagal dibuat. Coba render ulang, atau upload gambar/{name}/1.jpg")
         im.save(out, quality=94)
         open(f"{work}/img/{i + 1:02d}.txt", "w").write(prompt)

@@ -56,20 +56,23 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
-          key: whisper-small-v1
+          key: hf-whisper-small-depth-v1
 
       - name: Install
         if: steps.pick.outputs.list != ''
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q pillow numpy faster-whisper edge-tts
+          pip install -q pillow numpy opencv-python-headless faster-whisper edge-tts transformers
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
 
       - name: Render
         if: steps.pick.outputs.list != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           mkdir -p done
           for f in ${{ steps.pick.outputs.list }}; do
