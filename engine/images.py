@@ -53,7 +53,7 @@ def _cloudflare(prompt, seed):
     import json, base64
     acc, tok = os.environ["CF_ACCOUNT_ID"].strip(), os.environ["CF_API_TOKEN"].strip()
     model = os.environ.get("CF_IMAGE_MODEL", "@cf/black-forest-labs/flux-1-schnell")
-    body = json.dumps({"prompt": prompt + ", tall vertical framing, main subject centered", "steps": 8, "seed": seed}).encode()
+    body = json.dumps({"prompt": prompt + ", tall vertical framing, main subject centered", "steps": 8}).encode()
     req = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}", data=body,
                                  headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
     r = json.load(urllib.request.urlopen(req, timeout=120))
@@ -122,7 +122,9 @@ def get_images(S, name, work):
                     im = _cloudflare(prompt, base_seed + i * 13 + attempt * 1000); print(f"[gambar] scene {i + 1} Cloudflare ok", flush=True); break
                 except Exception as e:
                     body = e.read().decode()[:200] if hasattr(e, "read") else ""
-                    print(f"[gambar] Cloudflare gagal ({e} {body}); coba lagi", flush=True); time.sleep(5)
+                    print(f"[gambar] Cloudflare gagal ({e} {body}); coba lagi", flush=True)
+                    if getattr(e, "code", 0) in (400, 401, 403): break      # salah input / token: tidak perlu diulang
+                    time.sleep(5)
         for attempt in range(0 if im else 6):
             wait = (4 if key else 50) - (time.time() - last_net)
             if wait > 0: time.sleep(wait)
