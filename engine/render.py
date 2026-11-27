@@ -449,6 +449,7 @@ def particles(img, t, kind):
 def grade(f, fxs, local_t, t, k):
     fx = G["fx"]; gaya = G["gaya"]
     sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.82)
+    f = np.asarray(f, np.float32)                          # jaga tipe (transisi bisa menghasilkan float64)
     lum = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
     f = cv2.addWeighted(f, sat, cv2.merge([lum, lum, lum]), 1 - sat, 0)
     if gaya == "noir": f = cv2.convertScaleAbs(f, alpha=1.35, beta=118 - 128 * 1.35).astype(np.float32)
