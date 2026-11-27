@@ -1,0 +1,30 @@
+{
+ "no": 1, "series": "Berkas 01 · Celah Dyatlov", "part": 1,
+ "title": "Tenda|Robek dari Dalam", "hook": "Sembilan pendaki, satu malam",
+ "gaya": "lukisan", "latar": "Ural mountains, Soviet Union, winter 1959", "cover_scene": 2,
+ "voice": "Algenib",
+ "scenes": [
+  {"text": "Sembilan pendaki ditemukan tewas di pegunungan bersalju, dan sampai hari ini orang masih berdebat apa yang terjadi.", "hl": ["tewas"], "kw": "SEMBILAN PENDAKI", "hit": true, "cam": "push", "fx": ["fog"],
+   "img": "nine abandoned backpacks half buried in deep snow on a mountain slope at night, snowstorm, lone torn tent in distance"},
+  {"text": "Februari tahun sembilan belas lima puluh sembilan, Pegunungan Ural, Uni Soviet.", "hl": ["Ural"], "kw": "URAL, 1959", "cam": "pan_up", "fx": ["fog"],
+   "img": "group of young hikers in 1950s winter clothing walking in a line through snowy Ural mountains at dusk, wide shot"},
+  {"text": "Tenda mereka ditemukan robek, dan anehnya, robekan itu dibuat dari dalam.", "hl": ["dari", "dalam"], "cam": "zoom_in", "fx": ["flicker"],
+   "img": "close up of a canvas tent slashed open from the inside, snow blowing in, flashlight beam in darkness"},
+  {"text": "Jejak kaki menjauh ke arah hutan. Banyak yang tanpa sepatu, di suhu sekitar minus dua puluh lima derajat.", "hl": ["tanpa", "sepatu"], "kw": "-25°C", "cam": "pan_down",
+   "img": "trail of bare footprints in fresh snow leading down a slope toward a dark pine forest at night, moonlight"},
+  {"text": "Beberapa jasad punya luka dalam yang parah, tapi hampir tanpa luka luar.", "hl": ["luka", "dalam"], "hit": true, "cam": "drift", "fx": ["glitch", "red"],
+   "img": "1959 search party silhouettes with lanterns standing in a snowy ravine at night, grim, seen from far away"},
+  {"text": "Teori pun bermunculan. Uji senjata rahasia, cahaya aneh di langit, sampai makhluk salju.", "hl": ["senjata", "rahasia"], "kw": "TEORI", "cam": "zoom_out", "fx": ["glitch"],
+   "img": "strange glowing orange orbs hovering in the night sky above snowy mountains, tiny tent below"},
+  {"text": "Tahun dua ribu dua puluh satu, peneliti di Swiss membuat model longsoran salju kecil yang bisa menjelaskan sebagian besar luka itu.", "hl": ["longsoran"], "cam": "pan_left",
+   "img": "small slab avalanche breaking off a dark snowy slope at night above a tent, powder snow cloud"},
+  {"text": "Tapi satu hal masih janggal. Kenapa mereka lari ke kegelapan, bukan kembali ke tenda?", "hl": ["kegelapan"], "hit": true, "cam": "push", "fx": ["flicker", "shake"],
+   "img": "lone hiker silhouette running barefoot into a dark pine forest at night, snow, seen from behind"},
+  {"text": "Menurutmu apa yang mereka lihat malam itu? Tulis di komentar. Part dua, isi buku harian terakhir mereka.", "hl": ["komentar"], "kw": "PART 2", "cam": "zoom_in", "fx": ["fog"],
+   "img": "old torn diary with handwritten pages lying on snow next to a burnt out campfire in a dark forest"}
+ ],
+ "caption": "Februari 1959, sembilan pendaki tewas di Pegunungan Ural. Tenda robek dari dalam, jejak tanpa sepatu, dan teori yang tak pernah habis. Ini kasus Celah Dyatlov.",
+ "cta": "Menurutmu apa yang terjadi malam itu?",
+ "sumber": ["Gaume & Puzrin (2021), Communications Earth & Environment — model longsoran slab", "Kejaksaan Rusia (2020) — kesimpulan longsoran salju"],
+ "hashtags": ["#arsipgelap", "#misteri", "#dyatlovpass", "#kisahnyata", "#horor", "#konspirasi"]
+}

@@ -1,0 +1,442 @@
+"""Mesin video horor/misteri: naskah JSON -> suara -> gambar AI per adegan -> gerak kamera + efek -> MP4 9:16.
+
+Pakai:  python engine/render.py scripts/<nama>.json
+Uji lokal tanpa internet:  OFFLINE=1 python engine/render.py scripts/contoh.json
+"""
+import json, os, re, sys, wave, subprocess, time
+from multiprocessing import Pool
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+sys.path.insert(0, os.path.dirname(__file__))
+import images as IMG
+
+W, H, FPS = 1080, 1920, 30
+LEAD, TAIL = 0.35, 1.2
+F_CAP = "fonts/Anton-Regular.ttf"
+F_TITLE = "fonts/Creepster-Regular.ttf"
+F_TYPE = "fonts/SpecialElite-Regular.ttf"
+F_BOLD = "fonts/Poppins-Bold.ttf"
+TTS_MODELS = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-pro-preview-tts"]
+CAMS = ["zoom_in", "pan_up", "zoom_out", "pan_left", "push", "pan_right", "drift", "pan_down"]
+_FONTS = {}
+
+
+def font(p, s):
+    if (p, s) not in _FONTS: _FONTS[(p, s)] = ImageFont.truetype(p, s)
+    return _FONTS[(p, s)]
+
+
+def sh(*a):
+    subprocess.run(list(a), check=True)
+
+
+def load_wav(p):
+    w = wave.open(p); sr = w.getframerate()
+    x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    if w.getnchannels() > 1: x = x.reshape(-1, w.getnchannels()).mean(1)
+    return x, sr
+
+
+def save_wav(p, x, sr):
+    x = np.clip(x, -1, 1)
+    with wave.open(p, "w") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x * 32767).astype(np.int16).tobytes())
+
+
+# ============================== SUARA ==============================
+def full_text(S):
+    return " ".join(sc["text"].strip() for sc in S["scenes"])
+
+
+def edge_tts(S, out):
+    voice = S.get("edge_voice", "id-ID-ArdiNeural")
+    mp3 = out[:-4] + ".mp3"
+    print(f"[vo] Edge TTS {voice}", flush=True)
+    sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "-8%"),
+       "--pitch", S.get("edge_pitch", "-6Hz"), "--text", full_text(S), "--write-media", mp3)
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", out)
+
+
+def gemini_tts(S, out):
+    import gemini as G
+    text = "\n\n".join(sc["text"].strip() for sc in S["scenes"])
+    last = None
+    for m in ([S["tts_model"]] if S.get("tts_model") else TTS_MODELS):
+        for attempt in range(3):
+            try:
+                print(f"[vo] Gemini {m} suara {S.get('voice', 'Algenib')} (percobaan {attempt + 1})", flush=True)
+                G.tts(text, out, voice=S.get("voice", "Algenib"), model=m); return
+            except Exception as e:
+                last = e; code = getattr(e, "code", None)
+                body = e.read().decode()[:300] if hasattr(e, "read") else ""
+                print(f"[vo] gagal {code}: {body or e}", flush=True)
+                if code == 429 and "PerDay" in body: break
+                if code in (400, 404): break
+                time.sleep(20)
+    raise RuntimeError(f"Gemini TTS gagal: {last}")
+
+
+def manual_vo(name):
+    for ext in ("wav", "mp3", "m4a", "ogg"):
+        if os.path.exists(f"suara/{name}.{ext}"): return f"suara/{name}.{ext}"
+
+
+def make_vo(S, work, name):
+    """-> (path wav 24k mono, [[(kata, mulai, selesai), ...] per scene])"""
+    os.makedirs(f"{work}/vo", exist_ok=True)
+    raw, full = f"{work}/vo/raw.wav", f"{work}/vo/full.wav"
+    texts = [sc["text"] for sc in S["scenes"]]
+    if os.environ.get("OFFLINE") == "1":            # uji lokal: suara diam, waktu kata perkiraan
+        words, t = [], 0.2
+        for tx in texts:
+            ws = []
+            for w in tx.split():
+                d = 0.16 + 0.06 * len(re.findall(r"[aiueo]", w.lower())); ws.append((w, t, t + d)); t += d + (0.35 if re.search(r"[.?!,]$", w) else 0.04)
+            words.append(ws)
+        save_wav(full, np.zeros(int((t + 0.3) * 24000)), 24000)
+        return full, words
+    man = manual_vo(name)
+    if man:
+        print(f"[vo] suara manual {man}", flush=True)
+        sh("ffmpeg", "-y", "-loglevel", "error", "-i", man, "-ac", "1", raw)
+    elif S.get("tts") == "edge" or not os.environ.get("GEMINI_API_KEY"):
+        edge_tts(S, raw)
+    else:
+        try: gemini_tts(S, raw)
+        except Exception as e:
+            print(f"::warning::Gemini TTS gagal ({e}); pakai Edge TTS", flush=True); edge_tts(S, raw)
+    # rapikan: buang hening di awal/akhir
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", raw, "-af",
+       "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+       "-ar", "24000", "-ac", "1", full)
+    import wtime as WT
+    wa = WT.align(texts, full)
+    if not wa:
+        raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
+    return full, wa
+
+
+# ============================== TIMELINE ==============================
+def timeline(S, words, vo_dur):
+    n = len(S["scenes"])
+    st = [0.0] + [max(0.0, LEAD + words[i][0][1] - 0.12) for i in range(1, n)]
+    total = LEAD + vo_dur + TAIL
+    en = st[1:] + [total]
+    return st, en, total
+
+
+def caption_chunks(words, maxw=3):
+    """Kelompok 1-3 kata, putus di tanda baca. -> [(daftar (kata, mulai, selesai))]"""
+    out = []
+    for ws in words:
+        cur = []
+        for w in ws:
+            cur.append(w)
+            if len(cur) >= maxw or re.search(r"[.?!,;:]$", w[0]):
+                out.append(cur); cur = []
+        if cur: out.append(cur)
+    return out
+
+
+# ============================== EFEK (dibuat sekali per worker) ==============================
+def _noise_tex(w, h, scale, seed, blur):
+    rng = np.random.default_rng(seed)
+    small = Image.fromarray((rng.random((max(2, h // scale), max(2, w // scale))) * 255).astype(np.uint8))
+    return np.asarray(small.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255
+
+
+def prep_fx(seed):
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 1.7)) ** 2)
+    vig = np.clip(1.15 - 0.55 * r ** 1.8, 0.18, 1)[..., None]
+    rng = np.random.default_rng(seed)
+    grain = [rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32) for _ in range(4)]
+    fog = _noise_tex(W * 2, H, 90, seed + 1, 40)
+    fog = (fog - fog.min()) / (fog.max() - fog.min() + 1e-6)
+    rain = np.zeros((H, W), np.float32)
+    for _ in range(900):
+        x, y, L = rng.integers(0, W), rng.integers(0, H), rng.integers(30, 90)
+        rain[y:y + L, x] = rng.uniform(0.25, 0.7)
+    rain = np.asarray(Image.fromarray((rain * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
+    scan = (1 - 0.12 * (np.arange(H) % 4 < 2)).astype(np.float32)[:, None, None]
+    return {"vig": vig, "grain": grain, "fog": fog, "rain": rain, "scan": scan}
+
+
+def ease(p): return p * p * (3 - 2 * p)
+
+
+def cam_box(cam, p, iw, ih, shake=(0, 0)):
+    """Kotak potong (x0,y0,x1,y1) di gambar sumber untuk progres p 0..1."""
+    p = min(1.2, max(0.0, p)); e = ease(min(1, p))
+    z, cx, cy = 1.1, 0.5, 0.5
+    if cam == "zoom_in": z = 1.0 + 0.2 * e
+    elif cam == "zoom_out": z = 1.2 - 0.2 * e
+    elif cam == "push": z = 1.0 + 0.38 * (p ** 2.2)
+    elif cam == "pan_left": z, cx = 1.18, 0.62 - 0.24 * e
+    elif cam == "pan_right": z, cx = 1.18, 0.38 + 0.24 * e
+    elif cam == "pan_up": z, cy = 1.16, 0.62 - 0.24 * e
+    elif cam == "pan_down": z, cy = 1.16, 0.38 + 0.24 * e
+    elif cam == "drift": z, cx, cy = 1.12 + 0.03 * np.sin(p * 3), 0.5 + 0.03 * np.sin(p * 4.1), 0.5 + 0.03 * np.cos(p * 3.3)
+    bw, bh = iw / z, ih / z
+    x0 = np.clip(cx * iw - bw / 2 + shake[0], 0, iw - bw); y0 = np.clip(cy * ih - bh / 2 + shake[1], 0, ih - bh)
+    return (x0, y0, x0 + bw, y0 + bh)
+
+
+# ============================== FRAME ==============================
+G = {}
+
+
+def init_worker(job):
+    G.update(job)
+    G["imgs"] = []
+    for p in job["img_paths"]:
+        im = Image.open(p).convert("RGB")
+        s = max(W * 1.08 / im.width, H * 1.08 / im.height)    # sedikit lebih besar dari layar agar bisa digeser
+        im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+        G["imgs"].append(im)
+    G["fx"] = prep_fx(job["seed"])
+
+
+def scene_at(t):
+    st = G["st"]
+    i = max(k for k in range(len(st)) if st[k] <= t + 1e-6)
+    return i
+
+
+def render_scene_img(i, t, k):
+    sc = G["scenes"][i]; fxs = set(sc.get("fx", [])) | set(G.get("fx_all", []))
+    a, b = G["st"][i], G["en"][i]
+    p = (t - a) / max(0.1, b - a)
+    shake = (0, 0)
+    rng = np.random.default_rng(k * 7 + 1)
+    if "shake" in fxs or (sc.get("hit") and t - a < 0.6):
+        amp = 26 * (np.exp(-(t - a) * 4) if sc.get("hit") and "shake" not in fxs else 0.5)
+        shake = (rng.normal(0, amp), rng.normal(0, amp))
+    elif "handheld" in fxs or G["gaya"] in ("foto", "vhs"):
+        shake = (6 * np.sin(t * 1.7) + 3 * np.sin(t * 4.3), 5 * np.cos(t * 1.3) + 2 * np.sin(t * 3.7))
+    im = G["imgs"][i]
+    box = cam_box(sc.get("cam") or CAMS[i % len(CAMS)], p, im.width, im.height, shake)
+    return np.asarray(im.resize((W, H), Image.BICUBIC, box=box), np.float32), fxs, t - a
+
+
+def grade(f, fxs, local_t, t, k):
+    fx = G["fx"]; gaya = G["gaya"]
+    lum = f.mean(2, keepdims=True)
+    sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.6)
+    f = lum + (f - lum) * sat
+    if gaya == "noir": f = np.clip((f - 128) * 1.35 + 118, 0, 255)
+    elif gaya == "sketsa": f = f * np.array([1.08, 0.98, 0.82], np.float32)
+    else: f = f * np.array([0.95, 1.0, 1.07], np.float32)    # bayangan dingin
+    if "red" in fxs: f = f * np.array([1.25, 0.72, 0.72], np.float32)
+    if "fog" in fxs or gaya in ("lukisan", "manhwa"):
+        off = int(t * 22) % W
+        fog = fx["fog"][:, off:off + W][..., None]
+        f = f + (255 - f) * fog * (0.28 if "fog" in fxs else 0.12)
+    if "rain" in fxs:
+        r = np.roll(fx["rain"], int(t * 1400) % H, axis=0)
+        r = np.roll(r, int(t * 200) % W, axis=1)[..., None]
+        f = f + (220 - f) * r * 0.55
+    if "flicker" in fxs:
+        rng = np.random.default_rng(k // 2)
+        f = f * (0.35 if rng.random() < 0.18 else 1.0 - 0.08 * rng.random())
+    f = f * fx["vig"]
+    g = fx["grain"][k % 4]
+    gs = {"foto": 16, "vhs": 14, "sketsa": 10}.get(gaya, 9)
+    f = f + np.repeat(np.repeat(g, 2, 0), 2, 1)[..., None] * gs
+    if gaya == "vhs": f = f * fx["scan"]
+    # glitch: awal adegan + satu kedipan di tengah
+    gl = "glitch" in fxs and (local_t < 0.22 or 1.4 < local_t < 1.55)
+    if gl or (gaya == "vhs" and (k % 97) < 3):
+        rng = np.random.default_rng(k)
+        s = int(rng.integers(12, 34))
+        f[..., 0] = np.roll(f[..., 0], s, 1); f[..., 2] = np.roll(f[..., 2], -s, 1)
+        for _ in range(6):
+            y = int(rng.integers(0, H - 80)); hgt = int(rng.integers(10, 80))
+            f[y:y + hgt] = np.roll(f[y:y + hgt], int(rng.integers(-90, 90)), 1)
+    return f
+
+
+def draw_text_center(d, txt, fnt, y, fill, stroke=8, sfill=(0, 0, 0)):
+    w = d.textlength(txt, font=fnt)
+    d.text(((W - w) / 2, y), txt, font=fnt, fill=fill, stroke_width=stroke, stroke_fill=sfill)
+
+
+def overlay(img, t, k):
+    d = ImageDraw.Draw(img, "RGBA")
+    S = G["S"]; total = G["total"]
+    acc = tuple(G["accent"])
+    # label berkas di atas + garis progres
+    lab = f"{S.get('series', '').upper()}  ·  PART {S.get('part', 1)}"
+    d.text((70, 150), lab, font=font(F_TYPE, 36), fill=(225, 220, 210, 200))
+    d.rectangle([70, 205, 70 + (W - 140) * min(1, t / total), 211], fill=acc + (230,))
+    if G["gaya"] == "vhs":
+        if (k // 15) % 2 == 0: d.ellipse([W - 230, 158, W - 206, 182], fill=(230, 30, 30, 255))
+        d.text((W - 196, 150), "REC", font=font(F_TYPE, 36), fill=(240, 240, 240, 230))
+    # judul di 2,2 detik pertama
+    if t < 2.4:
+        a = int(255 * min(1, t / 0.25, (2.4 - t) / 0.3))
+        lines = S["title"].upper().split("|")
+        fnt = font(F_TITLE, 150); y = 520
+        for ln in lines:
+            draw_text_center(d, ln, fnt, y, acc + (a,), 10, (0, 0, 0, a)); y += 160
+    # kata kunci besar
+    i = scene_at(t); sc = G["scenes"][i]; lt = t - G["st"][i]
+    if sc.get("kw") and 0.35 < lt < 1.9 and t > 2.4:
+        a = int(255 * min(1, (lt - 0.35) / 0.12, (1.9 - lt) / 0.25))
+        sz = int(130 * (1.15 - 0.15 * min(1, (lt - 0.35) / 0.2)))
+        fnt = font(F_CAP, sz)
+        while d.textlength(sc["kw"], font=fnt) > W - 120: sz -= 6; fnt = font(F_CAP, sz)
+        draw_text_center(d, sc["kw"], fnt, 640, acc + (a,), 10, (0, 0, 0, a))
+    # takarir per kata
+    tv = t - LEAD
+    for ch in G["chunks"]:
+        if ch["a"] <= tv < ch["b"]:
+            sz = 96; fnt = font(F_CAP, sz)
+            words = [w.upper() for w, _, _ in ch["w"]]
+            while d.textlength(" ".join(words), font=fnt) > W - 140 and sz > 60: sz -= 4; fnt = font(F_CAP, sz)
+            x = (W - d.textlength(" ".join(words), font=fnt)) / 2; y = 1290
+            for (w, ws, we), wu in zip(ch["w"], words):
+                on = ws <= tv
+                col = (255, 236, 150, 255) if on and tv < we + 0.15 else ((255, 255, 255, 255) if on else (255, 255, 255, 140))
+                if on and w.strip(".,?!").lower() in G["hl"]: col = acc + (255,)
+                d.text((x, y), wu, font=fnt, fill=col, stroke_width=9, stroke_fill=(0, 0, 0, 255))
+                x += d.textlength(wu + " ", font=fnt)
+            break
+    return img
+
+
+def make_frame(k):
+    t = k / FPS
+    i = scene_at(t)
+    f, fxs, lt = render_scene_img(i, t, k)
+    # transisi masuk adegan
+    if i > 0 and lt < 0.3 and not G["scenes"][i].get("hit"):
+        g, _, _ = render_scene_img(i - 1, t, k)
+        a = ease(lt / 0.3); f = f * a + g * (1 - a)
+    f = grade(f, fxs, lt, t, k)
+    if G["scenes"][i].get("hit") and lt < 0.12: f = f * 0.3 + 255 * 0.7          # kilat putih
+    if t > G["total"] - 0.6: f = f * max(0, (G["total"] - t) / 0.6)
+    img = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8))
+    return np.asarray(overlay(img, t, k).convert("RGB")).tobytes()
+
+
+# ============================== AUDIO ==============================
+def lp(x, n):
+    return np.convolve(x, np.ones(n) / n, mode="same")
+
+
+def mix_audio(S, vo_path, st, total, out):
+    SR = 44100
+    vo, sr = load_wav(vo_path)
+    vo = np.interp(np.arange(int(len(vo) * SR / sr)) * sr / SR, np.arange(len(vo)), vo)
+    n = int(total * SR); t = np.arange(n) / SR
+    rng = np.random.default_rng(int(S.get("no", 1)))
+    V = np.zeros(n); s0 = int(LEAD * SR); V[s0:s0 + len(vo)] = vo[:n - s0]
+    V = V / (np.abs(V).max() + 1e-9) * 0.9
+    # dengung gelap
+    lfo = 0.6 + 0.4 * np.sin(2 * np.pi * t / 9.0)
+    base = rng.choice([36.7, 41.2, 43.65, 46.25])
+    drone = (np.sin(2 * np.pi * base * t) + 0.7 * np.sin(2 * np.pi * base * 1.5 * t + 1) +
+             0.5 * np.sin(2 * np.pi * base * 1.06 * t + 2)) * lfo
+    drone += lp(rng.standard_normal(n), 300) * 6 * lfo
+    eerie = np.sin(2 * np.pi * (base * 16 + 6 * np.sin(2 * np.pi * 0.3 * t)) * t) * (0.5 + 0.5 * np.sin(2 * np.pi * t / 13)) ** 4
+    bed = drone / (np.abs(drone).max() + 1e-9) * 0.22 + eerie * 0.035
+    fx = np.zeros(n)
+    def add(sig, at):
+        a = int(at * SR); e = min(n, a + len(sig))
+        if 0 <= a < n: fx[a:e] += sig[:e - a]
+    for i, sc in enumerate(S["scenes"]):
+        if i == 0: continue
+        L = int(0.45 * SR); tt = np.arange(L) / SR
+        add(lp(rng.standard_normal(L), 40) * np.sin(np.pi * tt / 0.45) ** 2 * 0.5, st[i] - 0.25)   # whoosh
+        if sc.get("hit"):
+            R = int(0.9 * SR); tr = np.arange(R) / SR
+            add(lp(rng.standard_normal(R), 12) * (tr / 0.9) ** 3 * 0.6, st[i] - 0.9)              # riser
+            L = int(1.8 * SR); tt = np.arange(L) / SR
+            boom = np.sin(2 * np.pi * (34 + 70 * np.exp(-tt * 9)) * tt) * np.exp(-tt * 2.2)
+            boom += lp(rng.standard_normal(L), 25) * np.exp(-tt * 7) * 1.5
+            add(boom * 1.1, st[i])
+        if "glitch" in sc.get("fx", []):
+            for at in (st[i], st[i] + 1.4):
+                L = int(0.18 * SR)
+                add(np.sign(rng.standard_normal(L // 40 + 1)).repeat(40)[:L] * 0.18 * np.exp(-np.arange(L) / SR * 8), at)
+    if S["scenes"][0].get("hit"): add(np.sin(2 * np.pi * (34 + 70 * np.exp(-np.arange(int(1.5 * SR)) / SR * 9)) * np.arange(int(1.5 * SR)) / SR) * np.exp(-np.arange(int(1.5 * SR)) / SR * 2.2), 0.05)
+    duck = 1 - 0.45 * np.clip(lp(np.abs(V), 4000) * 6, 0, 1)
+    mix = V + bed * duck + fx * 0.5
+    mix *= np.minimum(1, np.minimum(t / 0.3, (total - t) / 0.8))
+    mix = mix / (np.abs(mix).max() + 1e-9) * 0.95
+    save_wav(out, mix, SR)
+
+
+# ============================== COVER + CAPTION ==============================
+def make_cover(S, img_path, accent, out):
+    im = Image.open(img_path).convert("RGB")
+    s = max(W / im.width, H / im.height); im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+    im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H))
+    f = np.asarray(im, np.float32); lum = f.mean(2, keepdims=True); f = lum + (f - lum) * 0.6
+    f = f * prep_fx(1)["vig"]
+    img = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img, "RGBA")
+    acc = tuple(accent)
+    d.text((80, 260), S.get("series", "").upper(), font=font(F_TYPE, 44), fill=(230, 225, 215))
+    d.text((80, 315), f"PART {S.get('part', 1)}", font=font(F_CAP, 120), fill=acc, stroke_width=6, stroke_fill=(0, 0, 0))
+    y = 1150
+    for ln in S["title"].upper().split("|"):
+        fnt = font(F_TITLE, 170)
+        while d.textlength(ln, font=fnt) > W - 120: fnt = font(F_TITLE, fnt.size - 8)
+        draw_text_center(d, ln, fnt, y, (245, 240, 230), 10); y += fnt.size + 10
+    if S.get("hook"): draw_text_center(d, S["hook"].upper(), font(F_CAP, 64), y + 20, acc, 6)
+    img.save(out, quality=92)
+
+
+def write_caption(S, out):
+    txt = S.get("caption", "").strip()
+    if S.get("cta"): txt += "\n\n" + S["cta"].strip()
+    if S.get("sumber"): txt += "\n\nSumber: " + "; ".join(S["sumber"])
+    txt += "\n\n" + " ".join(S.get("hashtags", []))
+    open(out, "w").write(txt.strip() + "\n")
+
+
+# ============================== MAIN ==============================
+ACCENTS = [(214, 40, 40), (230, 200, 90), (120, 200, 190), (190, 60, 120), (235, 120, 40)]
+
+
+def main(path):
+    S = json.load(open(path)); name = os.path.splitext(os.path.basename(path))[0]
+    work, out = f"work/{name}", f"out/{name}"
+    os.makedirs(work, exist_ok=True); os.makedirs(out, exist_ok=True)
+    t0 = time.time()
+    vo, words = make_vo(S, work, name)
+    x, sr = load_wav(vo); vo_dur = len(x) / sr
+    st, en, total = timeline(S, words, vo_dur)
+    print(f"[vo] {vo_dur:.1f} dtk, video {total:.1f} dtk", flush=True)
+    paths = IMG.get_images(S, name, work)
+    chunks = [{"w": c, "a": c[0][1] - 0.05, "b": 0} for c in caption_chunks(words)]
+    for j, c in enumerate(chunks):
+        c["b"] = chunks[j + 1]["a"] if j + 1 < len(chunks) else c["w"][-1][2] + 0.6
+        c["b"] = min(c["b"], c["w"][-1][2] + 0.9)
+    hl = {w.lower() for sc in S["scenes"] for w in sc.get("hl", [])}
+    accent = S.get("warna") or ACCENTS[(int(S.get("no", 1)) - 1) % len(ACCENTS)]
+    job = {"S": S, "scenes": S["scenes"], "st": st, "en": en, "total": total, "img_paths": paths,
+           "seed": int(S.get("no", 1)), "gaya": S.get("gaya", "lukisan"), "chunks": chunks, "hl": hl,
+           "accent": list(accent), "fx_all": S.get("fx_semua", [])}
+    mix = f"{work}/mix.wav"; mix_audio(S, vo, st, total, mix)
+    nfr = int(total * FPS)
+    mp4 = f"{out}/{name}.mp4"
+    ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                           "-r", str(FPS), "-i", "-", "-i", mix, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+                           "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4],
+                          stdin=subprocess.PIPE)
+    with Pool(os.cpu_count(), initializer=init_worker, initargs=(job,)) as pool:
+        for k, fr in enumerate(pool.imap(make_frame, range(nfr), chunksize=8)):
+            ff.stdin.write(fr)
+            if k % (FPS * 10) == 0: print(f"[render] {k / FPS:.0f}/{total:.0f} dtk", flush=True)
+    ff.stdin.close(); ff.wait()
+    if ff.returncode: raise SystemExit("ffmpeg gagal")
+    make_cover(S, paths[S.get("cover_scene", 0)], accent, f"{out}/cover.jpg")
+    write_caption(S, f"{out}/caption.txt")
+    print(f"[selesai] {mp4} ({time.time() - t0:.0f} dtk)", flush=True)
+
+
+if __name__ == "__main__":
+    for p in sys.argv[1:]: main(p)

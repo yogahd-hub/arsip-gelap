@@ -1,0 +1,45 @@
+"""Cek naskah sebelum render. Pesan error ditulis supaya bisa ditempel ke AI untuk diperbaiki."""
+import json, re, sys
+
+GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir"}
+CAM = {"zoom_in", "zoom_out", "push", "pan_left", "pan_right", "pan_up", "pan_down", "drift"}
+FX = {"fog", "rain", "flicker", "glitch", "shake", "handheld", "red"}
+
+def check(p):
+    err = []
+    try:
+        S = json.load(open(p))
+    except Exception as e:
+        return [f"JSON rusak: {e}"]
+    for k in ("no", "series", "part", "title", "scenes", "caption", "hashtags"):
+        if k not in S: err.append(f"kolom '{k}' tidak ada")
+    if S.get("gaya", "lukisan") not in GAYA: err.append(f"gaya '{S.get('gaya')}' tidak dikenal; pilih {sorted(GAYA)}")
+    for ln in str(S.get("title", "")).split("|"):
+        if len(ln) > 16: err.append(f"baris judul '{ln}' > 16 huruf, pecah dengan |")
+    sc = S.get("scenes", [])
+    if not 6 <= len(sc) <= 12: err.append(f"jumlah scene {len(sc)} (harus 6-12)")
+    words = 0
+    for i, s in enumerate(sc, 1):
+        t = s.get("text", "").strip(); words += len(t.split())
+        if not t: err.append(f"scene {i}: text kosong")
+        elif t[-1] not in ".?!": err.append(f"scene {i}: text harus diakhiri . ? atau !")
+        if re.search(r"\d", t): err.append(f"scene {i}: angka di text harus ditulis dengan huruf")
+        if not s.get("img") and not s.get("gambar_sendiri"): err.append(f"scene {i}: 'img' (prompt gambar, bahasa Inggris) kosong")
+        for w in s.get("hl", []):
+            if w.lower() not in t.lower(): err.append(f"scene {i}: hl '{w}' tidak ada di text")
+        if s.get("kw") and len(s["kw"]) > 18: err.append(f"scene {i}: kw > 18 huruf")
+        if s.get("cam") and s["cam"] not in CAM: err.append(f"scene {i}: cam '{s['cam']}' tidak dikenal; pilih {sorted(CAM)}")
+        for f in s.get("fx", []):
+            if f not in FX: err.append(f"scene {i}: fx '{f}' tidak dikenal; pilih {sorted(FX)}")
+    if not 70 <= words <= 170: err.append(f"total narasi {words} kata (idealnya 90-150)")
+    return err
+
+bad = 0
+for p in sys.argv[1:]:
+    e = check(p)
+    if e:
+        bad = 1
+        for x in e: print(f"::error file={p}::{x}")
+    else:
+        print(f"{p}: ok")
+sys.exit(bad)
