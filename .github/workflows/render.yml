@@ -128,6 +128,7 @@ jobs:
         run: |
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
-          git add done/ gambar-ai/
+          git add done/
+          [ -d gambar-ai ] && git add gambar-ai/ || true
           git commit -m "Selesai render: ${{ steps.pick.outputs.list }}" || exit 0
           git pull --rebase -q && git push -q
