@@ -17,7 +17,7 @@ def check(p):
     for ln in str(S.get("title", "")).split("|"):
         if len(ln) > 16: err.append(f"baris judul '{ln}' > 16 huruf, pecah dengan |")
     sc = S.get("scenes", [])
-    if not 6 <= len(sc) <= 12: err.append(f"jumlah scene {len(sc)} (harus 6-12)")
+    if not 8 <= len(sc) <= 14: err.append(f"jumlah scene {len(sc)} (harus 8-14)")
     words = 0
     for i, s in enumerate(sc, 1):
         t = s.get("text", "").strip(); words += len(t.split())
@@ -31,7 +31,7 @@ def check(p):
         if s.get("cam") and s["cam"] not in CAM: err.append(f"scene {i}: cam '{s['cam']}' tidak dikenal; pilih {sorted(CAM)}")
         for f in s.get("fx", []):
             if f not in FX: err.append(f"scene {i}: fx '{f}' tidak dikenal; pilih {sorted(FX)}")
-    if not 70 <= words <= 170: err.append(f"total narasi {words} kata (idealnya 90-150)")
+    if not 140 <= words <= 200: err.append(f"total narasi {words} kata (harus 150-190 agar ±1 menit)")
     return err
 
 bad = 0

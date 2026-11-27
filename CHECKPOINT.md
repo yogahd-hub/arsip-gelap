@@ -44,8 +44,13 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 ```
 
 ## Aturan penulisan
-1. 7–10 scene, 100–150 kata narasi total (±45–60 detik).
-   Struktur: hook mengejutkan (scene 1) → latar waktu & tempat → kejanggalan 1, 2, 3 → teori → apa yang terbukti → pertanyaan menggantung → CTA ke part berikutnya.
+1. **±1 menit: 10–12 scene, 150–190 kata narasi.** Cerita harus berbobot, bukan ringkasan:
+   - sebut **siapa** (nama asli), **kapan**, **di mana** dengan spesifik;
+   - susun **kronologi** yang jelas, tiap scene membawa satu fakta/detail baru (bukan pengulangan atau kalimat perasaan);
+   - masukkan **detail janggal yang konkret** (benda, angka, jarak, kutipan dokumen) yang bikin penonton berhenti scroll;
+   - tunjukkan **versi resmi** lalu **retakannya** (apa yang tidak cocok);
+   - akhiri dengan **cliffhanger** ke part berikutnya + pertanyaan ke penonton.
+   Satu kasus dipecah jadi **3–5 part**: part 1 kronologi & kejanggalan, part tengah teori satu per satu (pro & kontra), part akhir apa yang paling mungkin menurut bukti.
 2. Angka di `text` ditulis dengan huruf. Tiap `text` diakhiri `.` `?` atau `!`.
 3. `hl` = 1–2 kata yang persis ada di `text`. `kw` huruf kapital maks 18 karakter (boleh angka), dipakai di 3–4 scene saja.
 4. `title`: pakai `|` untuk pindah baris, maks 16 huruf per baris.
