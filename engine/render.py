@@ -128,7 +128,7 @@ def make_vo(S, work, name):
 def _voiced(x, sr, hop=0.01):
     n = int(hop * sr)
     e = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, len(x) - n, n)])
-    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 30, np.percentile(db, 30) + 6)
+    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 28, np.percentile(db, 5) + 8)
     v = db > thr; iv, st = [], None
     for k, on in enumerate(v):
         if on and st is None: st = k
