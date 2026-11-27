@@ -138,7 +138,7 @@ def seram(S, full):
 # ============================== TIMELINE ==============================
 def timeline(S, words, vo_dur):
     n = len(S["scenes"])
-    st = [0.0] + [max(0.0, LEAD + words[i][0][1] - 0.12) for i in range(1, n)]
+    st = [LEAD - 0.35] + [max(0.0, LEAD + words[i][0][1] - 0.12) for i in range(1, n)]
     total = LEAD + vo_dur + TAIL
     en = st[1:] + [total]
     return st, en, total
@@ -354,15 +354,16 @@ def overlay(img, t, k):
         if (k // 15) % 2 == 0: d.ellipse([W - 230, 158, W - 206, 182], fill=(230, 30, 30, 255))
         d.text((W - 196, 150), "REC", font=font(F_TYPE, 36), fill=(240, 240, 240, 230))
     # judul di 2,2 detik pertama
-    if t < 2.4:
-        a = int(255 * min(1, t / 0.25, (2.4 - t) / 0.3))
+    c0 = G.get("cover_dur", 0); tt = t - c0
+    if 0 <= tt < 2.4:
+        a = int(255 * min(1, tt / 0.25, (2.4 - tt) / 0.3))
         lines = S["title"].upper().split("|")
         fnt = font(F_TITLE, 150); y = 520
         for ln in lines:
             draw_text_center(d, ln, fnt, y, acc + (a,), 10, (0, 0, 0, a)); y += 160
     # kata kunci besar
     i = scene_at(t); sc = G["scenes"][i]; lt = t - G["st"][i]
-    if sc.get("kw") and 0.35 < lt < 1.9 and t > 2.4:
+    if sc.get("kw") and 0.35 < lt < 1.9 and t > c0 + 2.4:
         a = int(255 * min(1, (lt - 0.35) / 0.12, (1.9 - lt) / 0.25))
         sz = int(130 * (1.15 - 0.15 * min(1, (lt - 0.35) / 0.2)))
         fnt = font(F_CAP, sz)
@@ -388,6 +389,10 @@ def overlay(img, t, k):
 
 def make_frame(k):
     t = k / FPS
+    if t < G.get("cover_dur", 0):
+        if "cover_bytes" not in G:
+            G["cover_bytes"] = np.asarray(Image.open(G["cover_path"]).convert("RGB")).tobytes()
+        return G["cover_bytes"]
     i = scene_at(t)
     f, fxs, lt = render_scene_img(i, t, k)
     # transisi masuk adegan
@@ -453,7 +458,7 @@ def mix_audio(S, vo_path, st, total, out):
             for at in (st[i], st[i] + 1.4):
                 L = int(0.18 * SR)
                 add(np.sign(rng.standard_normal(L // 40 + 1)).repeat(40)[:L] * 0.18 * np.exp(-np.arange(L) / SR * 8), at)
-    if S["scenes"][0].get("hit"): add(np.sin(2 * np.pi * (34 + 70 * np.exp(-np.arange(int(1.5 * SR)) / SR * 9)) * np.arange(int(1.5 * SR)) / SR) * np.exp(-np.arange(int(1.5 * SR)) / SR * 2.2), 0.05)
+    if S["scenes"][0].get("hit"): add(np.sin(2 * np.pi * (34 + 70 * np.exp(-np.arange(int(1.5 * SR)) / SR * 9)) * np.arange(int(1.5 * SR)) / SR) * np.exp(-np.arange(int(1.5 * SR)) / SR * 2.2), st[0])
     duck = 1 - 0.45 * np.clip(lp(np.abs(V), 4000) * 6, 0, 1)
     mix = V + bed * duck + fx * 0.5
     mix *= np.minimum(1, np.minimum(t / 0.3, (total - t) / 0.8))
@@ -462,23 +467,70 @@ def mix_audio(S, vo_path, st, total, out):
 
 
 # ============================== COVER + CAPTION ==============================
+def _cover_lines(txt):
+    """'Kenapa mereka kabur|dari tenda [tanpa sepatu]?' -> [[(kata, sorot?), ...], ...]"""
+    out = []
+    for ln in txt.split("|"):
+        words, hot = [], False
+        for w in ln.split():
+            if w.startswith("["): hot = True; w = w[1:]
+            end = w.endswith("]") or w.endswith("]?") or w.endswith("]!") or w.endswith("],")
+            w = w.replace("]", "")
+            if hot and words and words[-1][1] and not words[-1][0].endswith("\x00"):
+                words[-1] = (words[-1][0] + " " + w, True)          # kata sorot berurutan = satu blok
+            else:
+                words.append((w, hot))
+            if end:
+                hot = False
+                if words[-1][1]: words[-1] = (words[-1][0] + "\x00", True)
+        out.append([(w.replace("\x00", ""), h) for w, h in words])
+    return out
+
+
 def make_cover(S, img_path, accent, out):
+    """Cover gaya thumbnail: gambar adegan penuh, hook gaya ngobrol besar di tengah atas, kata kunci diblok kuning."""
     im = Image.open(img_path).convert("RGB")
     s = max(W / im.width, H / im.height); im = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
     im = im.crop(((im.width - W) // 2, (im.height - H) // 2, (im.width - W) // 2 + W, (im.height - H) // 2 + H))
-    f = np.asarray(im, np.float32); lum = f.mean(2, keepdims=True); f = lum + (f - lum) * 0.6
-    f = f * prep_fx(1)["vig"]
+    f = np.asarray(im, np.float32); lum = f.mean(2, keepdims=True); f = lum + (f - lum) * 0.85
+    f = f * np.clip(1.25 - 0.5 * ((np.mgrid[0:H, 0:W][0] / H - 0.62) ** 2 * 4 + (np.mgrid[0:H, 0:W][1] / W - 0.5) ** 2 * 2), 0.35, 1.1)[..., None]
+    shade = np.clip(1 - np.abs(np.linspace(-1, 1, H) + 0.25) * 0.0, 0, 1)
+    top = np.clip((np.arange(H) - 200) / 900.0, 0, 1)[:, None, None]            # gelap di area teks agar terbaca
+    f = f * (0.45 + 0.55 * top)
     img = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8)); d = ImageDraw.Draw(img, "RGBA")
-    acc = tuple(accent)
-    d.text((80, 260), S.get("series", "").upper(), font=font(F_TYPE, 44), fill=(230, 225, 215))
-    d.text((80, 315), f"PART {S.get('part', 1)}", font=font(F_CAP, 120), fill=acc, stroke_width=6, stroke_fill=(0, 0, 0))
-    y = 1150
-    for ln in S["title"].upper().split("|"):
-        fnt = font(F_TITLE, 170)
-        while d.textlength(ln, font=fnt) > W - 120: fnt = font(F_TITLE, fnt.size - 8)
-        draw_text_center(d, ln, fnt, y, (245, 240, 230), 10); y += fnt.size + 10
-    if S.get("hook"): draw_text_center(d, S["hook"].upper(), font(F_CAP, 64), y + 20, acc, 6)
-    img.save(out, quality=92)
+    acc = tuple(accent); yellow = (255, 214, 0)
+    # label kecil
+    tag = S.get("cover_tag", "KISAH NYATA")
+    ft = font(F_CAP, 46); tw = d.textlength(tag, font=ft)
+    d.rounded_rectangle([70, 250, 70 + tw + 44, 320], 12, fill=acc + (255,))
+    d.text((92, 254), tag, font=ft, fill=(255, 255, 255))
+    pt = f"PART {S.get('part', 1)}"; fp = font(F_CAP, 46); pw = d.textlength(pt, font=fp)
+    d.rounded_rectangle([W - 70 - pw - 44, 250, W - 70, 320], 12, fill=(0, 0, 0, 200), outline=(255, 255, 255, 230), width=3)
+    d.text((W - 70 - pw - 22, 254), pt, font=fp, fill=(255, 255, 255))
+    # hook besar
+    lines = [[(w.upper(), h) for w, h in ln] for ln in _cover_lines(S.get("cover_text") or S["title"])]
+    size = 150
+    PAD = 22
+    def width(ln, fn): return sum(d.textlength(w + " ", font=fn) + (2 * PAD if h else 0) for w, h in ln) - d.textlength(" ", font=fn)
+    while size > 70 and max(width(ln, font(F_CAP, size)) for ln in lines) > W - 150: size -= 4
+    fn = font(F_CAP, size); y = 400
+    for ln in lines:
+        x = (W - width(ln, fn)) / 2
+        for w, hot in ln:
+            wd = d.textlength(w, font=fn)
+            if hot:
+                x += PAD
+                d.rounded_rectangle([x - PAD + 6, y + size * 0.04, x + wd + PAD - 6, y + size * 1.16], 12, fill=yellow)
+                d.text((x, y), w, font=fn, fill=(15, 10, 10))
+                x += PAD
+            else:
+                d.text((x, y), w, font=fn, fill=(255, 255, 255), stroke_width=10, stroke_fill=(0, 0, 0))
+            x += wd + d.textlength(" ", font=fn)
+        y += int(size * 1.28)
+    # judul seri kecil di bawah hook
+    d.text(((W - d.textlength(S.get("series", ""), font=font(F_TYPE, 40))) / 2, y + 20), S.get("series", ""),
+           font=font(F_TYPE, 40), fill=(235, 230, 220), stroke_width=3, stroke_fill=(0, 0, 0))
+    img.save(out, quality=93)
 
 
 def write_caption(S, out):
@@ -498,6 +550,9 @@ def main(path):
     work, out = f"work/{name}", f"out/{name}"
     os.makedirs(work, exist_ok=True); os.makedirs(out, exist_ok=True)
     t0 = time.time()
+    global LEAD
+    cdur = float(S.get("cover_detik", 0.7))                 # cover tampil di awal video (jadi thumbnail otomatis)
+    LEAD = 0.35 + cdur
     vo, words = make_vo(S, work, name)
     x, sr = load_wav(vo); vo_dur = len(x) / sr
     st, en, total = timeline(S, words, vo_dur)
@@ -526,6 +581,10 @@ def main(path):
     job = {"S": S, "scenes": S["scenes"], "st": st, "en": en, "total": total, "img_paths": paths, "depth_paths": dpaths, "depth3d": S.get("3d", 1.0),
            "seed": int(S.get("no", 1)), "gaya": S.get("gaya", "lukisan"), "chunks": chunks, "hl": hl,
            "accent": list(accent), "fx_all": S.get("fx_semua", [])}
+    cov = paths[S.get("cover_scene", 0)]
+    if os.path.isdir(cov): cov = os.path.join(cov, sorted(os.listdir(cov))[len(os.listdir(cov)) // 2])
+    make_cover(S, cov, accent, f"{out}/cover.jpg")
+    job["cover_dur"] = cdur; job["cover_path"] = f"{out}/cover.jpg"
     mix = f"{work}/mix.wav"; mix_audio(S, vo, st, total, mix)
     nfr = int(total * FPS)
     mp4 = f"{out}/{name}.mp4"
@@ -539,9 +598,6 @@ def main(path):
             if k % (FPS * 10) == 0: print(f"[render] {k / FPS:.0f}/{total:.0f} dtk", flush=True)
     ff.stdin.close(); ff.wait()
     if ff.returncode: raise SystemExit("ffmpeg gagal")
-    cov = paths[S.get("cover_scene", 0)]
-    if os.path.isdir(cov): cov = os.path.join(cov, sorted(os.listdir(cov))[len(os.listdir(cov)) // 2])
-    make_cover(S, cov, accent, f"{out}/cover.jpg")
     write_caption(S, f"{out}/caption.txt")
     print(f"[selesai] {mp4} ({time.time() - t0:.0f} dtk)", flush=True)
 

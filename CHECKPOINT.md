@@ -28,6 +28,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 {
  "no": 2, "series": "Berkas 02 · Judul Kasus", "part": 1,
  "title": "Baris Satu|Baris Dua", "hook": "Kalimat penasaran pendek",
+ "cover_text": "Kenapa mereka kabur|dari tenda [tanpa sepatu]|di suhu [-25°C]?", "cover_tag": "KISAH NYATA",
  "gaya": "lukisan", "latar": "setting umum dalam bahasa Inggris (tempat, tahun)", "cover_scene": 2,
  "tokoh": "opsional: deskripsi fisik tokoh utama dalam bahasa Inggris",
  "voice": "Gacrux", "3d": 1.0,
@@ -53,7 +54,14 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
    Satu kasus dipecah jadi **3–5 part**: part 1 kronologi & kejanggalan, part tengah teori satu per satu (pro & kontra), part akhir apa yang paling mungkin menurut bukti.
 2. Angka di `text` ditulis dengan huruf. Tiap `text` diakhiri `.` `?` atau `!`.
 3. `hl` = 1–2 kata yang persis ada di `text`. `kw` huruf kapital maks 18 karakter (boleh angka), dipakai di 3–4 scene saja.
-4. `title`: pakai `|` untuk pindah baris, maks 16 huruf per baris.
+4. `title`: pakai `|` untuk pindah baris, maks 16 huruf per baris (muncul sebentar setelah cover).
+4b. **`cover_text` = hook thumbnail**, tampil sebagai frame pembuka video dan cover. Gaya bahasa manusia/ngobrol, bikin penasaran, 2–4 baris (`|`), maks 12 kata, 1–2 kata kunci diblok kuning dengan `[ ]`. Boleh angka. Pola yang ampuh:
+   - pertanyaan janggal: "Kenapa mereka kabur|dari tenda [tanpa sepatu]?"
+   - "kalo kamu…": "Kalo kamu dengar|[ketukan ini] jam 3 pagi,|[jangan dibuka]"
+   - pengakuan/tabu: "Kasus ini [ditutup]|cuma pakai|[satu kalimat]"
+   - angka mengejutkan: "[9 orang] hilang|dalam [1 malam]"
+   - pernah gak sih: "Pernah gak sih|denger nama kamu|[dipanggil] pas sendirian?"
+   Jangan clickbait palsu: hook harus dijawab/dibahas di video. `cover_tag`: "KISAH NYATA", "LEGENDA", "TEORI", "KASUS TERBUKA", dll.
 5. `img`: bahasa Inggris, satu adegan konkret (subjek + tempat + cahaya + sudut kamera). Variasikan: close-up benda, wide shot tempat, siluet tokoh, detail tangan/mata, peta/dokumen tua. **Jangan dua scene dengan gambar mirip.** Tanpa darah/gore, tanpa tulisan.
 6. `hit: true` = efek kaget (kilat + dentum). Pakai 2–3 kali per video, di momen paling mengejutkan.
 7. Variasikan `gaya` antar seri supaya akun tidak monoton.

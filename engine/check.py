@@ -16,6 +16,10 @@ def check(p):
     if S.get("gaya", "lukisan") not in GAYA: err.append(f"gaya '{S.get('gaya')}' tidak dikenal; pilih {sorted(GAYA)}")
     for ln in str(S.get("title", "")).split("|"):
         if len(ln) > 16: err.append(f"baris judul '{ln}' > 16 huruf, pecah dengan |")
+    ct = S.get("cover_text", "")
+    if not ct: err.append("cover_text kosong (hook cover gaya ngobrol, baris dipisah |, kata sorot pakai [ ])")
+    elif not 2 <= len(ct.split("|")) <= 4: err.append("cover_text harus 2-4 baris (pisahkan dengan |)")
+    elif len(ct.replace("[", "").replace("]", "").split()) > 12: err.append("cover_text maks 12 kata")
     sc = S.get("scenes", [])
     if not 8 <= len(sc) <= 14: err.append(f"jumlah scene {len(sc)} (harus 8-14)")
     words = 0
