@@ -67,8 +67,8 @@ def gemini_tts(S, out):
     for m in ([S["tts_model"]] if S.get("tts_model") else TTS_MODELS):
         for attempt in range(3):
             try:
-                print(f"[vo] Gemini {m} suara {S.get('voice', 'Gacrux')} (percobaan {attempt + 1})", flush=True)
-                G.tts(text, out, voice=S.get("voice", "Gacrux"), model=m); return
+                print(f"[vo] Gemini {m} suara {S.get('voice', 'Kore')} (percobaan {attempt + 1})", flush=True)
+                G.tts(text, out, voice=S.get("voice", "Kore"), model=m); return
             except Exception as e:
                 last = e; code = getattr(e, "code", None)
                 body = e.read().decode()[:300] if hasattr(e, "read") else ""
@@ -116,7 +116,70 @@ def make_vo(S, work, name):
     wa = WT.align(texts, full)
     if not wa:
         raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
+    x, sr = load_wav(full)
+    try:
+        wa = rapikan_waktu(wa, x, sr)
+    except Exception as e:
+        print(f"::warning::Penyelarasan ulang dilewati: {e}", flush=True)
+    json.dump(wa, open(f"{work}/vo/waktu_kata.json", "w"), ensure_ascii=False)
     return seram(S, variasi(S, full, wa)), wa
+
+
+def _voiced(x, sr, hop=0.01):
+    n = int(hop * sr)
+    e = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, len(x) - n, n)])
+    db = 20 * np.log10(e + 1e-9); thr = max(db.max() - 30, np.percentile(db, 30) + 6)
+    v = db > thr; iv, st = [], None
+    for k, on in enumerate(v):
+        if on and st is None: st = k
+        if not on and st is not None: iv.append([st, k]); st = None
+    if st is not None: iv.append([st, len(v)])
+    out = []
+    for a, b in iv:                                          # gabung jeda < 120 ms (masih satu kata/frasa)
+        if out and (a - out[-1][1]) * hop < 0.12: out[-1][1] = b
+        else: out.append([a, b])
+    return [(a * hop, b * hop) for a, b in out if (b - a) * hop >= 0.05]
+
+
+def _syl(w):
+    return max(1, len(re.findall(r"[aiueo]+", w.lower()))) + 0.3
+
+
+def rapikan_waktu(wa, x, sr):
+    """Whisper kadang meleset. Awal tiap kalimat dikunci ke awal suara terdekat, lalu kata di dalam kalimat
+    dibagi menurut jumlah suku kata di sepanjang bagian yang benar-benar bersuara."""
+    ivs = _voiced(x, sr)
+    if not ivs: return wa
+    flat = [(si, w, a, b) for si, ws in enumerate(wa) for (w, a, b) in ws]
+    sents, cur = [], []
+    for item in flat:
+        cur.append(item)
+        if re.search(r"[.?!]$", item[1]): sents.append(cur); cur = []
+    if cur: sents.append(cur)
+    starts = [a for a, _ in ivs]; ends = [b for _, b in ivs]
+    out = []; prev_end = 0.0
+    for sent in sents:
+        s0, e0 = sent[0][2], sent[-1][3]
+        cand = [a for a in starts if abs(a - s0) <= 0.7 and a >= prev_end - 0.02]
+        s1 = min(cand, key=lambda a: abs(a - s0)) if cand else max(s0, prev_end)
+        cand = [b for b in ends if abs(b - e0) <= 0.7 and b > s1 + 0.15]
+        e1 = min(cand, key=lambda b: abs(b - e0)) if cand else max(e0, s1 + 0.3)
+        seg = [(max(a, s1), min(b, e1)) for a, b in ivs if b > s1 and a < e1] or [(s1, e1)]
+        tot = sum(b - a for a, b in seg)
+        wts = np.cumsum([0] + [_syl(w) for _, w, _, _ in sent]); wts = wts / wts[-1] * tot
+        def at(v):
+            acc = 0.0
+            for a, b in seg:
+                if v <= acc + (b - a) + 1e-9: return a + (v - acc)
+                acc += b - a
+            return seg[-1][1]
+        for k, (si, w, _, _) in enumerate(sent):
+            out.append((si, w, round(at(wts[k] + 1e-4), 3), round(at(wts[k + 1]), 3)))
+        prev_end = e1
+    res = [[] for _ in wa]
+    for si, w, a, b in out: res[si].append((w, a, b))
+    print("[sinkron] awal kalimat dikunci ke suara", flush=True)
+    return res
 
 
 VARIASI = ("normal", "bisik", "dalam", "gema", "radio")
@@ -150,7 +213,7 @@ def variasi(S, vo_path, words):
     if not want: return vo_path
     x, sr = load_wav(vo_path)
     ver = {}
-    flt = {"dalam": f"asetrate={sr}*0.8,aresample={sr},atempo=1.25,lowpass=f=5000,volume=1.3",
+    flt = {"dalam": f"asetrate={sr}*0.86,aresample={sr},atempo={1 / 0.86:.5f},lowpass=f=6000,volume=1.2",
            "gema": "aecho=0.8:0.88:420|780:0.35|0.22",
            "radio": "highpass=f=450,lowpass=f=2800,acrusher=bits=10:mix=0.35,volume=1.4"}
     for v in want:
@@ -184,9 +247,10 @@ def seram(S, full):
     nada diturunkan sedikit, gema ruangan, dan bisikan samar yang mengikuti di belakang."""
     mode = S.get("suara_fx", "seram")
     if mode == "polos": return full
-    k = float(S.get("nada", 0.9))                      # 0.9 = sedikit lebih rendah & berat
+    k = float(S.get("nada", 1.0))                      # 1.0 = nada asli (suara wanita tetap wanita); <1 lebih berat
     out = full[:-4] + "_seram.wav"
-    flt = (f"[0:a]asetrate=24000*{k},aresample=24000,atempo={1 / k:.5f},highpass=f=80,"
+    pitch = f"asetrate=24000*{k},aresample=24000,atempo={1 / k:.5f}," if abs(k - 1) > 1e-3 else ""
+    flt = (f"[0:a]{pitch}highpass=f=80,"
            f"equalizer=f=250:t=q:w=1:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,asplit=2[d][w];"
            f"[w]highpass=f=1800,adelay=90,volume=0.22,aecho=0.6:0.5:180:0.4[bisik];"
            f"[d]aecho=0.8:0.55:60|130:0.22|0.12[dry];"
@@ -248,17 +312,23 @@ def cam_box(cam, p, iw, ih, shake=(0, 0)):
     """Kotak potong (x0,y0,x1,y1) di gambar sumber untuk progres p 0..1."""
     p = min(1.2, max(0.0, p)); e = ease(min(1, p))
     z, cx, cy = 1.1, 0.5, 0.5
-    if cam == "zoom_in": z = 1.0 + 0.2 * e
-    elif cam == "zoom_out": z = 1.2 - 0.2 * e
-    elif cam == "push": z = 1.0 + 0.38 * (p ** 2.2)
-    elif cam == "pan_left": z, cx = 1.18, 0.62 - 0.24 * e
-    elif cam == "pan_right": z, cx = 1.18, 0.38 + 0.24 * e
-    elif cam == "pan_up": z, cy = 1.16, 0.62 - 0.24 * e
-    elif cam == "pan_down": z, cy = 1.16, 0.38 + 0.24 * e
-    elif cam == "drift": z, cx, cy = 1.12 + 0.03 * np.sin(p * 3), 0.5 + 0.03 * np.sin(p * 4.1), 0.5 + 0.03 * np.cos(p * 3.3)
+    if cam == "zoom_in": z = 1.0 + 0.34 * e
+    elif cam == "zoom_out": z = 1.34 - 0.34 * e
+    elif cam == "push": z = 1.0 + 0.55 * (p ** 1.8)
+    elif cam == "pan_left": z, cx = 1.32, 0.64 - 0.28 * e
+    elif cam == "pan_right": z, cx = 1.32, 0.36 + 0.28 * e
+    elif cam == "pan_up": z, cy = 1.3, 0.64 - 0.28 * e
+    elif cam == "pan_down": z, cy = 1.3, 0.36 + 0.28 * e
+    elif cam == "drift": z, cx, cy = 1.2 + 0.06 * np.sin(p * 3), 0.5 + 0.06 * np.sin(p * 4.1), 0.5 + 0.06 * np.cos(p * 3.3)
+    elif cam == "closeup":                                   # potongan close-up ke area paling dekat (di-set lewat CLOSE)
+        z = 1.6 + 0.2 * e; cx, cy = CLOSE.get("c", (0.5, 0.55))
+    z = z * 1.07                                             # sisakan tepi untuk kemiringan & parallax
     bw, bh = iw / z, ih / z
     x0 = np.clip(cx * iw - bw / 2 + shake[0], 0, iw - bw); y0 = np.clip(cy * ih - bh / 2 + shake[1], 0, ih - bh)
     return (x0, y0, x0 + bw, y0 + bh), cx, cy, z
+
+
+CLOSE = {}
 
 
 def cam_mid(cam):
@@ -284,7 +354,9 @@ def init_worker(job):
         size = (int(im.width * s), int(im.height * s))
         img = np.asarray(im.resize(size, Image.LANCZOS))
         dep = np.asarray(Image.open(dp).convert("L").resize(size, Image.BICUBIC), np.float32) / 255
-        G["src"].append({"img": img, "dep": dep})
+        wgt = dep ** 4; yy_, xx_ = np.mgrid[0:dep.shape[0], 0:dep.shape[1]]
+        c = (float((wgt * xx_).sum() / wgt.sum() / dep.shape[1]), float((wgt * yy_).sum() / wgt.sum() / dep.shape[0]))
+        G["src"].append({"img": img, "dep": dep, "near": (min(max(c[0], 0.32), 0.68), min(max(c[1], 0.32), 0.68))})
     G["fx"] = prep_fx(job["seed"])
     fx = G["fx"]; gs = {"foto": 14, "vhs": 12, "sketsa": 9}.get(job["gaya"], 6)
     fx["vig3"] = np.repeat(fx["vig"], 3, 2).astype(np.float32)
@@ -328,6 +400,9 @@ def render_scene_img(i, t, k):
         out = cv2.resize(fr[int(y0):int(y1), int(x0):int(x1)], (W, H), interpolation=cv2.INTER_LINEAR)
         return out.astype(np.float32), fxs, t - a
     img, dep = src["img"], src["dep"]; ih, iw = dep.shape
+    dur = b - a
+    if dur > 4.2 and p > 0.55 and sc.get("potong", True):       # potongan close-up di paruh kedua scene panjang
+        CLOSE["c"] = src["near"]; cam = "closeup"; p = (p - 0.55) / 0.45
     (x0, y0, x1, y1), cx, cy, z = cam_box(cam, p, iw, ih, shake)
     sc_ = (x1 - x0) / W
     sx = (x0 + G["uu2"] * sc_).astype(np.float32); sy = (y0 + G["vv2"] * sc_).astype(np.float32)   # setengah resolusi
@@ -336,9 +411,14 @@ def render_scene_img(i, t, k):
     mx, my, mz = cam_mid(cam)
     g = float(sc.get("3d", G.get("depth3d", 1.0)))
     # gerak kamera menghasilkan geseran berbeda untuk dekat vs jauh (parallax) + ayunan halus agar selalu terasa 3D
-    ox = (cx - mx) * iw * 0.55 * g + 16 * g * np.sin(t * 0.8 + i)
-    oy = (cy - my) * ih * 0.55 * g + 10 * g * np.cos(t * 0.6 + i)
+    ox = (cx - mx) * iw * 0.9 * g + 32 * g * np.sin(t * 0.9 + i)
+    oy = (cy - my) * ih * 0.9 * g + 20 * g * np.cos(t * 0.7 + i)
     sx = sx + d * ox; sy = sy + d * oy
+    # kemiringan pelan + "napas" zoom agar gambar tidak pernah diam
+    ang = np.deg2rad(1.3 * np.sin(t * 0.45 + i * 1.7)); br = 1 + 0.018 * np.sin(t * 1.6 + i)
+    ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
+    dx, dy = (sx - ccx) / br, (sy - ccy) / br
+    sx = ccx + dx * np.cos(ang) - dy * np.sin(ang); sy = ccy + dx * np.sin(ang) + dy * np.cos(ang)
     if abs(z - mz) > 1e-3:                                    # zoom: yang dekat membesar lebih cepat (dolly)
         ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
         f = 1 + 1.6 * g * d * (z - mz)

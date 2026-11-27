@@ -10,9 +10,9 @@ LAST_RATIO = 0.0
 def _norm(w):
     return re.sub(r"[^a-z0-9]", "", w.lower())
 
-def listen(wav):
+def listen(wav, prompt=None):
     from faster_whisper import WhisperModel
-    name = os.environ.get("WHISPER_MODEL", "small")
+    name = os.environ.get("WHISPER_MODEL", "medium")
     m = WhisperModel(name, device="cpu", compute_type="int8")
     # baca wav sendiri (numpy 16 kHz) -> tidak bergantung pada PyAV yang sering beda versi
     import wave, numpy as np
@@ -20,7 +20,8 @@ def listen(wav):
     x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     if w.getnchannels() > 1: x = x.reshape(-1, w.getnchannels()).mean(1)
     x = np.interp(np.arange(int(len(x) * 16000 / sr)) * sr / 16000, np.arange(len(x)), x).astype(np.float32)
-    segs, _ = m.transcribe(x, language="id", word_timestamps=True, vad_filter=False, beam_size=5)
+    segs, _ = m.transcribe(x, language="id", word_timestamps=True, vad_filter=False, beam_size=5,
+                           initial_prompt=prompt, condition_on_previous_text=True)
     out = []
     for s in segs:
         for w in (s.words or []):
@@ -31,7 +32,7 @@ def listen(wav):
 def align(scene_texts, wav):
     """Per adegan: [(kata_naskah, mulai, selesai)], waktu absolut di wav. None bila gagal."""
     try:
-        heard = listen(wav)
+        heard = listen(wav, " ".join(scene_texts)[:600])
     except Exception as e:
         print(f"[whisper] dilewati: {e}", flush=True); return None
     if len(heard) < 3: return None

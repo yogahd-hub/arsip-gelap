@@ -31,7 +31,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
  "cover_text": "Kenapa mereka kabur|dari tenda [tanpa sepatu]|di suhu [-25°C]?", "cover_tag": "KISAH NYATA",
  "gaya": "lukisan", "latar": "setting umum dalam bahasa Inggris (tempat, tahun)", "cover_scene": 2,
  "tokoh": "opsional: deskripsi fisik tokoh utama dalam bahasa Inggris",
- "voice": "Gacrux", "3d": 1.0,
+ "voice": "Kore", "3d": 1.0,
  "scenes": [
   {"text": "Narasi pendek.", "hl": ["kata"], "kw": "KATA BESAR", "hit": true, "cam": "push", "fx": ["fog"],
    "img": "prompt gambar bahasa Inggris, deskripsikan adegan dengan jelas"},
@@ -73,7 +73,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 - `suara` (per scene): `normal`, `bisik` (berbisik), `dalam` (berat/menyeramkan), `gema` (seperti di lorong/gua), `radio` (rekaman lama/dokumen/kutipan). Pakai 2–4 kali per video di momen yang pas, misalnya `bisik` untuk kalimat paling seram atau pertanyaan penutup, `radio` untuk kutipan dokumen resmi.
 - Backsound: default `musik/default.mp3`, mulai detik 5, selalu di bawah suara narasi. Ganti untuk satu video: `"musik": "musik/nama-file.mp3"` (upload dulu ke folder `musik/`). Tanpa musik: `"musik": "tanpa"`. Opsi lain: `"musik_mulai": 5`, `"musik_dari": 0` (mulai dari detik ke berapa di lagunya), `"musik_volume": 1.0` (0.5 = lebih pelan). Ganti backsound semua video: timpa file `musik/default.mp3`.
 - `3d`: kekuatan efek kedalaman 3D (0 = mati, 1 = normal, 1.5 = kuat). Bisa per video atau per scene.
-- Suara wanita (default): Gemini `voice` `Gacrux` (dewasa, bercerita); alternatif `Achernar` (lembut), `Vindemiatrix` (pelan), `Kore` (tegas). Tanpa API key otomatis Edge TTS (Gadis). Paksa Edge: `"tts": "edge"`.
+- Suara wanita (default): Gemini `voice` `Kore`; alternatif wanita `Aoede`, `Leda`, `Zephyr`. `"nada": 0.95` = sedikit lebih berat (jangan di bawah 0.93 agar tetap terdengar wanita). Tanpa API key otomatis Edge TTS (Gadis). Paksa Edge: `"tts": "edge"`.
 
 ## Setelah JSON jadi (dikerjakan user)
 1. GitHub → folder `scripts` → Add file → Create new file → `b2-ep01.json` → tempel → Commit.
