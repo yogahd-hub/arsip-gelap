@@ -55,7 +55,7 @@ def edge_tts(S, out):
     voice = S.get("edge_voice", "id-ID-GadisNeural")
     mp3 = out[:-4] + ".mp3"
     print(f"[vo] Edge TTS {voice}", flush=True)
-    sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "-12%"),
+    sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "+12%"),
        "--pitch", S.get("edge_pitch", "-8Hz"), "--text", full_text(S), "--write-media", mp3)
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", out)
 
@@ -147,13 +147,13 @@ def timeline(S, words, vo_dur):
 def caption_chunks(words, maxw=3):
     """Kelompok 1-3 kata, putus di tanda baca. -> [(daftar (kata, mulai, selesai))]"""
     out = []
-    for ws in words:
+    for si, ws in enumerate(words):
         cur = []
         for w in ws:
             cur.append(w)
             if len(cur) >= maxw or re.search(r"[.?!,;:]$", w[0]):
-                out.append(cur); cur = []
-        if cur: out.append(cur)
+                out.append((si, cur)); cur = []
+        if cur: out.append((si, cur))
     return out
 
 
@@ -211,6 +211,7 @@ G = {}
 
 
 def init_worker(job):
+    cv2.setNumThreads(1)
     G.update(job)
     G["src"] = []
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -225,6 +226,17 @@ def init_worker(job):
         dep = np.asarray(Image.open(dp).convert("L").resize(size, Image.BICUBIC), np.float32) / 255
         G["src"].append({"img": img, "dep": dep})
     G["fx"] = prep_fx(job["seed"])
+    fx = G["fx"]; gs = {"foto": 14, "vhs": 12, "sketsa": 9}.get(job["gaya"], 6)
+    fx["vig3"] = np.repeat(fx["vig"], 3, 2).astype(np.float32)
+    fx["fogh"] = np.ascontiguousarray(np.clip(fx["fog"][::2, ::2] - 0.35, 0, 1))      # setengah resolusi
+    tints = {"sketsa": (1.08, 0.98, 0.82)}
+    base = tints.get(job["gaya"], (0.95, 1.0, 1.07))
+    fx["vt"] = {False: fx["vig3"] * np.array(base, np.float32),
+                True: fx["vig3"] * np.array((base[0] * 1.25, base[1] * 0.72, base[2] * 0.72), np.float32)}
+    fx["grain3"] = [cv2.merge([cv2.resize(g, (W, H), interpolation=cv2.INTER_NEAREST) * gs] * 3) for g in fx["grain"]]
+    hh, ww = H // 2, W // 2
+    yy2, xx2 = np.mgrid[0:hh, 0:ww].astype(np.float32)
+    G["uu2"], G["vv2"] = xx2 * 2 + 0.5, yy2 * 2 + 0.5
     rng = np.random.default_rng(job["seed"] + 5)
     G["parts"] = rng.random((140, 4)).astype(np.float32)      # x, y, kedalaman, fase
 
@@ -258,7 +270,7 @@ def render_scene_img(i, t, k):
     img, dep = src["img"], src["dep"]; ih, iw = dep.shape
     (x0, y0, x1, y1), cx, cy, z = cam_box(cam, p, iw, ih, shake)
     sc_ = (x1 - x0) / W
-    sx = (x0 + G["uu"] * sc_).astype(np.float32); sy = (y0 + G["vv"] * sc_).astype(np.float32)
+    sx = (x0 + G["uu2"] * sc_).astype(np.float32); sy = (y0 + G["vv2"] * sc_).astype(np.float32)   # setengah resolusi
     d = cv2.remap(dep, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     d = d - 0.35                                               # bidang fokus: yang lebih jauh bergeser berlawanan
     mx, my, mz = cam_mid(cam)
@@ -271,7 +283,9 @@ def render_scene_img(i, t, k):
         ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
         f = 1 + 1.6 * g * d * (z - mz)
         sx = ccx + (sx - ccx) / f; sy = ccy + (sy - ccy) / f
-    out = cv2.remap(img, sx.astype(np.float32), sy.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    sx = cv2.resize(sx.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    sy = cv2.resize(sy.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
+    out = cv2.remap(img, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
     return out.astype(np.float32), fxs, t - a
 
 
@@ -294,35 +308,29 @@ def particles(img, t, kind):
 
 def grade(f, fxs, local_t, t, k):
     fx = G["fx"]; gaya = G["gaya"]
-    lum = f.mean(2, keepdims=True)
     sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.82)
-    f = lum + (f - lum) * sat
-    if gaya == "noir": f = np.clip((f - 128) * 1.35 + 118, 0, 255)
-    elif gaya == "sketsa": f = f * np.array([1.08, 0.98, 0.82], np.float32)
-    else: f = f * np.array([0.95, 1.0, 1.07], np.float32)    # bayangan dingin
-    if "red" in fxs: f = f * np.array([1.25, 0.72, 0.72], np.float32)
+    lum = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
+    f = cv2.addWeighted(f, sat, cv2.merge([lum, lum, lum]), 1 - sat, 0)
+    if gaya == "noir": f = cv2.convertScaleAbs(f, alpha=1.35, beta=118 - 128 * 1.35).astype(np.float32)
     if "fog" in fxs or gaya in ("lukisan", "manhwa"):
-        off = int(t * 22) % W
-        fog = fx["fog"][:, off:off + W][..., None]
-        f = f + (200 - f) * np.clip(fog - 0.35, 0, 1) * (0.32 if "fog" in fxs else 0.12)
+        off = int(t * 11) % (W // 2)
+        fog = fx["fogh"][:, off:off + W // 2] * (0.32 if "fog" in fxs else 0.12)
+        fog3 = cv2.resize(cv2.merge([fog, fog, fog]), (W, H), interpolation=cv2.INTER_LINEAR)
+        f = f + cv2.multiply(200 - f, fog3)
     if "rain" in fxs:
-        r = np.roll(fx["rain"], int(t * 1400) % H, axis=0)
-        r = np.roll(r, int(t * 200) % W, axis=1)[..., None]
-        f = f + (220 - f) * r * 0.55
+        r = np.roll(np.roll(fx["rain"], int(t * 1400) % H, axis=0), int(t * 200) % W, axis=1) * 0.55
+        f = f + cv2.multiply(220 - f, cv2.merge([r, r, r]))
     if "flicker" in fxs:
         rng = np.random.default_rng(k // 2)
         f = f * (0.35 if rng.random() < 0.18 else 1.0 - 0.08 * rng.random())
-    f = f * fx["vig"]
-    g = fx["grain"][k % 4]
-    gs = {"foto": 16, "vhs": 14, "sketsa": 10}.get(gaya, 9)
-    f = f + np.repeat(np.repeat(g, 2, 0), 2, 1)[..., None] * gs
+    f = cv2.multiply(f, fx["vt"]["red" in fxs])          # vinyet + rona warna sekaligus
+    f = cv2.add(f, fx["grain3"][k % 4])
     if gaya == "vhs": f = f * fx["scan"]
-    # glitch: awal adegan + satu kedipan di tengah
     gl = "glitch" in fxs and (local_t < 0.22 or 1.4 < local_t < 1.55)
     if gl or (gaya == "vhs" and (k % 97) < 3):
         rng = np.random.default_rng(k)
-        s = int(rng.integers(12, 34))
-        f[..., 0] = np.roll(f[..., 0], s, 1); f[..., 2] = np.roll(f[..., 2], -s, 1)
+        sft = int(rng.integers(12, 34))
+        f[..., 0] = np.roll(f[..., 0], sft, 1); f[..., 2] = np.roll(f[..., 2], -sft, 1)
         for _ in range(6):
             y = int(rng.integers(0, H - 80)); hgt = int(rng.integers(10, 80))
             f[y:y + hgt] = np.roll(f[y:y + hgt], int(rng.integers(-90, 90)), 1)
@@ -371,7 +379,7 @@ def overlay(img, t, k):
             for (w, ws, we), wu in zip(ch["w"], words):
                 on = ws <= tv
                 col = (255, 236, 150, 255) if on and tv < we + 0.15 else ((255, 255, 255, 255) if on else (255, 255, 255, 140))
-                if on and w.strip(".,?!").lower() in G["hl"]: col = acc + (255,)
+                if on and w.strip(".,?!").lower() in ch["hl"]: col = acc + (255,)
                 d.text((x, y), wu, font=fnt, fill=col, stroke_width=9, stroke_fill=(0, 0, 0, 255))
                 x += d.textlength(wu + " ", font=fnt)
             break
@@ -397,9 +405,9 @@ def make_frame(k):
     if G["scenes"][i].get("hit") and lt < 0.12: f = f * 0.3 + 255 * 0.7          # kilat putih
     if G["scenes"][i].get("hit") and lt < 1.2:                                    # denyut merah di tepi
         pul = (1 - lt / 1.2) * (0.5 + 0.5 * np.sin(lt * 14))
-        f = f + (1 - G["fx"]["vig"]) * np.array([170, 0, 10], np.float32) * pul * 0.8
+        f = f + (1 - G["fx"]["vig3"]) * (np.array([170, 0, 10], np.float32) * pul * 0.8)
     if t > G["total"] - 0.6: f = f * max(0, (G["total"] - t) / 0.6)
-    img = Image.fromarray(np.clip(f, 0, 255).astype(np.uint8))
+    img = Image.fromarray(cv2.convertScaleAbs(f))
     sc = G["scenes"][i]; kinds = [x for x in ("snow", "ash", "dust") if x in set(sc.get("fx", [])) | set(G.get("fx_all", []))]
     for kd in kinds: particles(img, t, kd)
     return np.asarray(overlay(img, t, k).convert("RGB")).tobytes()
@@ -508,7 +516,8 @@ def main(path):
             srcs.append(pth); dpaths.append(DEP.make(pth, f"{work}/img/{j + 1:02d}_depth.png"))
     paths = srcs
     print("[3d] peta kedalaman siap", flush=True)
-    chunks = [{"w": c, "a": c[0][1] - 0.05, "b": 0} for c in caption_chunks(words)]
+    chunks = [{"w": c, "a": c[0][1] - 0.05, "b": 0, "hl": [x.lower() for x in S["scenes"][si].get("hl", [])]}
+              for si, c in caption_chunks(words)]
     for j, c in enumerate(chunks):
         c["b"] = chunks[j + 1]["a"] if j + 1 < len(chunks) else c["w"][-1][2] + 0.6
         c["b"] = min(c["b"], c["w"][-1][2] + 0.9)
@@ -521,7 +530,7 @@ def main(path):
     nfr = int(total * FPS)
     mp4 = f"{out}/{name}.mp4"
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                           "-r", str(FPS), "-i", "-", "-i", mix, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
+                           "-r", str(FPS), "-i", "-", "-i", mix, "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-maxrate", "7M", "-bufsize", "14M",
                            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", mp4],
                           stdin=subprocess.PIPE)
     with Pool(os.cpu_count(), initializer=init_worker, initargs=(job,)) as pool:

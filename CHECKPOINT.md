@@ -44,7 +44,7 @@ Setelah JSON, tulis daftar singkat **sumber** yang dipakai supaya user bisa meng
 ```
 
 ## Aturan penulisan
-1. **±1 menit: 10–12 scene, 150–190 kata narasi.** Cerita harus berbobot, bukan ringkasan:
+1. **±1 menit: 10–12 scene, 130–160 kata narasi** (kalimat pendek & padat, tiap kata membawa informasi). Cerita harus berbobot, bukan ringkasan:
    - sebut **siapa** (nama asli), **kapan**, **di mana** dengan spesifik;
    - susun **kronologi** yang jelas, tiap scene membawa satu fakta/detail baru (bukan pengulangan atau kalimat perasaan);
    - masukkan **detail janggal yang konkret** (benda, angka, jarak, kutipan dokumen) yang bikin penonton berhenti scroll;

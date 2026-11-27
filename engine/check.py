@@ -31,7 +31,7 @@ def check(p):
         if s.get("cam") and s["cam"] not in CAM: err.append(f"scene {i}: cam '{s['cam']}' tidak dikenal; pilih {sorted(CAM)}")
         for f in s.get("fx", []):
             if f not in FX: err.append(f"scene {i}: fx '{f}' tidak dikenal; pilih {sorted(FX)}")
-    if not 140 <= words <= 200: err.append(f"total narasi {words} kata (harus 150-190 agar ±1 menit)")
+    if not 120 <= words <= 175: err.append(f"total narasi {words} kata (harus 130-160 agar ±1 menit)")
     return err
 
 bad = 0
