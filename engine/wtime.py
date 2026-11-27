@@ -29,12 +29,36 @@ def listen(wav, prompt=None):
             if n: out.append((n, float(w.start), float(w.end)))
     return out
 
+METHOD = ""
+
+
+def force(wav, text):
+    """Forced alignment: teks naskah dicocokkan langsung ke suara (stable-ts, MIT). Paling akurat."""
+    import stable_whisper
+    name = os.environ.get("WHISPER_MODEL", "medium")
+    m = stable_whisper.load_faster_whisper(name, device="cpu", compute_type="int8")
+    res = m.align(wav, text, language="id")
+    out = []
+    for w in res.all_words():
+        n = _norm(w.word)
+        if n: out.append((n, float(w.start), float(w.end)))
+    return out
+
+
 def align(scene_texts, wav):
     """Per adegan: [(kata_naskah, mulai, selesai)], waktu absolut di wav. None bila gagal."""
+    global METHOD
+    heard = None
     try:
-        heard = listen(wav, " ".join(scene_texts)[:600])
+        heard = force(wav, " ".join(scene_texts)); METHOD = "force"
+        print(f"[sinkron] forced alignment: {len(heard)} kata", flush=True)
     except Exception as e:
-        print(f"[whisper] dilewati: {e}", flush=True); return None
+        print(f"[sinkron] forced alignment gagal ({e}); pakai transkripsi whisper", flush=True)
+    if not heard:
+        try:
+            heard = listen(wav, " ".join(scene_texts)[:600]); METHOD = "listen"
+        except Exception as e:
+            print(f"[whisper] dilewati: {e}", flush=True); return None
     if len(heard) < 3: return None
     script = [(si, w) for si, t in enumerate(scene_texts) for w in t.split()]
     a = [_norm(w) for _, w in script]; b = [h[0] for h in heard]

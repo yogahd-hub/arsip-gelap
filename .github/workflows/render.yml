@@ -63,8 +63,8 @@ jobs:
         run: |
           # ffmpeg biasanya sudah ada di runner; apt hanya dipakai bila belum (gangguan repo pihak ketiga diabaikan)
           command -v ffmpeg || { sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg > /dev/null; }
-          pip install -q pillow numpy opencv-python-headless faster-whisper edge-tts transformers
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q pillow numpy opencv-python-headless faster-whisper stable-ts edge-tts transformers
 
       - name: Render
         if: steps.pick.outputs.list != ''
@@ -80,7 +80,6 @@ jobs:
             python engine/render.py "$f"
             n=$(basename "$f" .json)
             date -u +"%Y-%m-%dT%H:%MZ" > "done/$n.txt"
-            mkdir -p "gambar-ai/$n" && cp work/$n/img/* "gambar-ai/$n/" 2>/dev/null || true
             echo "::endgroup::"
           done
 
@@ -117,6 +116,8 @@ jobs:
             cp "$d$n.mp4" "rel/$n.mp4"
             [ -f "$d/cover.jpg" ] && cp "$d/cover.jpg" "rel/$n - cover.jpg"
             [ -f "$d/caption.txt" ] && cp "$d/caption.txt" "rel/$n - caption.txt"
+            [ -f "$d/prompt-flow.txt" ] && cp "$d/prompt-flow.txt" "rel/$n - prompt flow.txt"
+            [ -f "$d/gambar.zip" ] && cp "$d/gambar.zip" "rel/$n - gambar.zip"
           done
           gh release create "video-${{ github.run_number }}" rel/* \
             --title "Video render #${{ github.run_number }}" \
@@ -127,6 +128,6 @@ jobs:
         run: |
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
-          git add done/
+          git add done/ gambar-ai/
           git commit -m "Selesai render: ${{ steps.pick.outputs.list }}" || exit 0
           git pull --rebase -q && git push -q

@@ -23,7 +23,8 @@
     "fog",
     "snow"
    ],
-   "img": "nine abandoned backpacks half buried in deep snow on a mountain slope at night, snowstorm, lone torn tent in the distance"
+   "img": "nine abandoned backpacks half buried in deep snow on a mountain slope at night, snowstorm, lone torn tent in the distance",
+   "gerak": "snowstorm blowing across the abandoned backpacks, the torn tent fabric flapping in the wind, slow push in"
   },
   {
    "text": "Februari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov mendaki Pegunungan Ural.",
@@ -74,7 +75,9 @@
     "flicker",
     "snow"
    ],
-   "img": "close up of a collapsed canvas tent half buried in snow, long slashes cut open from the inside, flashlight beam in darkness"
+   "img": "close up of a collapsed canvas tent half buried in snow, long slashes cut open from the inside, flashlight beam in darkness",
+   "gerak": "the slashed tent fabric flutters violently in the wind, snow pours in through the cuts, flashlight beam trembles",
+   "klip": true
   },
   {
    "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.",
@@ -112,7 +115,9 @@
     "red"
    ],
    "img": "deep snowy ravine with a frozen stream at the bottom, seen from above at night, search party lanterns far away on the rim",
-   "suara": "dalam"
+   "suara": "dalam",
+   "gerak": "lanterns of the search party slowly move along the rim of the ravine, snow falling, camera slowly tilts down into the dark ravine",
+   "klip": true
   },
   {
    "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.",
@@ -152,7 +157,9 @@
     "snow"
    ],
    "img": "silhouette of a single hiker standing at the edge of a dark pine forest at night, looking into the darkness, snow falling",
-   "suara": "bisik"
+   "suara": "bisik",
+   "gerak": "the lone hiker slowly turns his head toward the camera, snow falling, trees swaying, ominous",
+   "klip": true
   }
  ],
  "caption": "Februari 1959, sembilan pendaki tewas di Pegunungan Ural. Tenda robek dari dalam, sepatu tertinggal, empat jasad di jurang, dan jejak radiasi. Kasus ditutup dengan satu kalimat: kekuatan alam yang tak tertahankan. Ini Berkas 01: Celah Dyatlov.",

@@ -118,7 +118,7 @@ def make_vo(S, work, name):
         raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
     x, sr = load_wav(full)
     try:
-        wa = rapikan_waktu(wa, x, sr)
+        if WT.METHOD != "force": wa = rapikan_waktu(wa, x, sr)   # hanya bila forced alignment tidak tersedia
     except Exception as e:
         print(f"::warning::Penyelarasan ulang dilewati: {e}", flush=True)
     json.dump(wa, open(f"{work}/vo/waktu_kata.json", "w"), ensure_ascii=False)
@@ -369,6 +369,12 @@ def init_worker(job):
     hh, ww = H // 2, W // 2
     yy2, xx2 = np.mgrid[0:hh, 0:ww].astype(np.float32)
     G["uu2"], G["vv2"] = xx2 * 2 + 0.5, yy2 * 2 + 0.5
+    # medan angin halus (dua oktaf), dipakai untuk menggoyang bagian atas/tengah gambar
+    rng2 = np.random.default_rng(job["seed"] + 9)
+    def nz(sz, blur):
+        a = Image.fromarray((rng2.random(sz) * 255).astype(np.uint8)).resize((W // 2, H), Image.BICUBIC)
+        return (np.asarray(a.filter(ImageFilter.GaussianBlur(blur)), np.float32) / 255 - 0.5) * 2
+    G["wind"] = (nz((24, 14), 18), nz((48, 28), 9))
     rng = np.random.default_rng(job["seed"] + 5)
     G["parts"] = rng.random((140, 4)).astype(np.float32)      # x, y, kedalaman, fase
 
@@ -398,6 +404,7 @@ def render_scene_img(i, t, k):
         ih, iw = fr.shape[:2]
         (x0, y0, x1, y1), _, _, _ = cam_box("zoom_in" if cam != "zoom_out" else cam, p * 0.5, iw, ih, shake)
         out = cv2.resize(fr[int(y0):int(y1), int(x0):int(x1)], (W, H), interpolation=cv2.INTER_LINEAR)
+        G["dep_now"] = None
         return out.astype(np.float32), fxs, t - a
     img, dep = src["img"], src["dep"]; ih, iw = dep.shape
     dur = b - a
@@ -423,6 +430,14 @@ def render_scene_img(i, t, k):
         ccx, ccy = (x0 + x1) / 2, (y0 + y1) / 2
         f = 1 + 1.6 * g * d * (z - mz)
         sx = ccx + (sx - ccx) / f; sy = ccy + (sy - ccy) / f
+    # angin: goyangan lembut yang mengalir (lebih kuat di atas & di benda tengah), seperti cinemagraph
+    hh = sx.shape[0]; w1, w2 = G["wind"]
+    o1 = int(t * 40) % (H - hh) if H > hh else 0; o2 = int(t * 85) % (H - hh) if H > hh else 0
+    wy = np.linspace(1.0, 0.35, hh, dtype=np.float32)[:, None]
+    amp = float(sc.get("angin", 1.0)) * 7.0 * sc_
+    wobble = (w1[o1:o1 + hh] * 0.7 + w2[o2:o2 + hh] * 0.3) * wy * (0.5 + 0.5 * np.clip(d + 0.35, 0, 1))
+    sx = sx + wobble * float(amp * np.sin(t * 1.3 + i)); sy = sy + wobble * float(amp * 0.35)
+    G["dep_now"] = cv2.resize(np.clip(d + 0.35, 0, 1).astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     sx = cv2.resize(sx.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     sy = cv2.resize(sy.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     out = cv2.remap(img, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -446,6 +461,10 @@ def particles(img, t, kind):
         d.ellipse([x - r, y - r, x + r, y + r], fill=col + (al,))
 
 
+def sc_glow(fxs):
+    return "nolampu" not in fxs
+
+
 def grade(f, fxs, local_t, t, k):
     fx = G["fx"]; gaya = G["gaya"]
     f = f.astype(np.float32, copy=False)
@@ -456,8 +475,17 @@ def grade(f, fxs, local_t, t, k):
     if "fog" in fxs or gaya in ("lukisan", "manhwa"):
         off = int(t * 11) % (W // 2)
         fog = fx["fogh"][:, off:off + W // 2] * (0.32 if "fog" in fxs else 0.12)
-        fog3 = cv2.resize(cv2.merge([fog, fog, fog]), (W, H), interpolation=cv2.INTER_LINEAR)
+        fog = cv2.resize(fog, (W, H), interpolation=cv2.INTER_LINEAR)
+        dn = G.get("dep_now")
+        if dn is not None: fog = fog * (1.25 - dn)                 # kabut lebih tebal di belakang, tipis di depan
+        fog3 = cv2.merge([fog, fog, fog])
         f = f + cv2.multiply(200 - f, fog3)
+    # cahaya hidup: bagian paling terang (lampu, api, bulan) berdenyut pelan
+    if sc_glow(fxs):
+        lum = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
+        m = cv2.GaussianBlur(np.clip((lum - 170) / 85, 0, 1), (0, 0), 9)
+        fl = 0.1 * np.sin(t * 7.3) + 0.06 * np.sin(t * 13.1 + 1) + 0.04 * np.sin(t * 2.1)
+        f = (f * (1 + cv2.merge([m, m, m]) * float(fl))).astype(np.float32)
     if "rain" in fxs:
         r = np.roll(np.roll(fx["rain"], int(t * 1400) % H, axis=0), int(t * 200) % W, axis=1) * 0.55
         f = f + cv2.multiply(220 - f, cv2.merge([r, r, r]))
@@ -771,6 +799,11 @@ def main(path):
     ff.stdin.close(); ff.wait()
     if ff.returncode: raise SystemExit("ffmpeg gagal")
     write_caption(S, f"{out}/caption.txt")
+    IMG.flow_prompts(S, name, f"{out}/prompt-flow.txt")
+    import zipfile
+    with zipfile.ZipFile(f"{out}/gambar.zip", "w") as z:
+        for j, pth in enumerate(job["img_paths"], 1):
+            if not os.path.isdir(pth): z.write(pth, f"scene-{j:02d}.jpg")
     print(f"[selesai] {mp4} ({time.time() - t0:.0f} dtk)", flush=True)
 
 

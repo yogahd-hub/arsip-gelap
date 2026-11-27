@@ -110,6 +110,11 @@ def get_images(S, name, work):
             Image.open(man).convert("RGB").save(out, quality=94)
             print(f"[gambar] scene {i + 1}: pakai gambar sendiri {man}", flush=True)
             paths.append(out); continue
+        keep = f"gambar-ai/{name}/{i + 1:02d}.jpg"           # gambar dari render sebelumnya (disimpan di repo)
+        if os.path.exists(keep):
+            Image.open(keep).convert("RGB").save(out, quality=94)
+            print(f"[gambar] scene {i + 1}: pakai gambar render sebelumnya ({keep})", flush=True)
+            paths.append(out); continue
         if os.path.exists(out):
             paths.append(out); continue
         prompt = build_prompt(S, sc)
@@ -143,7 +148,22 @@ def get_images(S, name, work):
                 continue
             raise SystemExit(f"Gambar scene 1 gagal dibuat. Coba render ulang, atau upload gambar/{name}/1.jpg")
         im.save(out, quality=94)
+        os.makedirs(f"gambar-ai/{name}", exist_ok=True); im.save(keep, quality=92)
         open(f"{work}/img/{i + 1:02d}.txt", "w").write(prompt)
         print(f"[gambar] scene {i + 1} ok {im.size}", flush=True)
         paths.append(out)
     return paths
+
+
+def flow_prompts(S, name, out):
+    """Daftar prompt untuk membuat klip Veo di Google Flow dari gambar tiap scene (Frames to Video)."""
+    L = [f"PROMPT GOOGLE FLOW untuk {name} ({S.get('series', '')} part {S.get('part', 1)})",
+         "Cara: buka Google Flow > Frames to Video > upload gambar scene (dari file gambar.zip) sebagai frame awal",
+         "> tempel prompt gerak > rasio 9:16 > unduh > upload ke GitHub: gambar/" + name + "/<nomor-scene>.mp4",
+         "Scene bertanda * paling disarankan dibuat klip (momen kaget/paling penting).", ""]
+    for i, sc in enumerate(S["scenes"], 1):
+        star = "*" if sc.get("hit") or sc.get("klip") else " "
+        gerak = sc.get("gerak") or "slow subtle cinematic movement, wind, drifting fog, eerie atmosphere"
+        L += [f"{star} Scene {i:02d}: {sc['text']}",
+              f"   Prompt gerak: {gerak}, vertical 9:16, no text, no camera shake, horror mood", ""]
+    open(out, "w").write("\n".join(L))
