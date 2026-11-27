@@ -20,7 +20,7 @@ def listen(wav, prompt=None):
     x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
     if w.getnchannels() > 1: x = x.reshape(-1, w.getnchannels()).mean(1)
     x = np.interp(np.arange(int(len(x) * 16000 / sr)) * sr / 16000, np.arange(len(x)), x).astype(np.float32)
-    segs, _ = m.transcribe(x, language="id", word_timestamps=True, vad_filter=False, beam_size=5,
+    segs, _ = m.transcribe(x, language=lang, word_timestamps=True, vad_filter=False, beam_size=5,
                            initial_prompt=prompt, condition_on_previous_text=True)
     out = []
     for s in segs:
@@ -29,7 +29,7 @@ def listen(wav, prompt=None):
             if n: out.append((n, float(w.start), float(w.end)))
     return out
 
-def align(scene_texts, wav):
+def align(scene_texts, wav, lang="id"):
     """Per adegan: [(kata_naskah, mulai, selesai)], waktu absolut di wav. None bila gagal."""
     try:
         heard = listen(wav, " ".join(scene_texts)[:600])

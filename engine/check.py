@@ -1,7 +1,7 @@
 """Cek naskah sebelum render. Pesan error ditulis supaya bisa ditempel ke AI untuk diperbaiki."""
 import json, re, sys
 
-GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir"}
+GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir", "vintage"}
 CAM = {"zoom_in", "zoom_out", "push", "pan_left", "pan_right", "pan_up", "pan_down", "drift"}
 FX = {"fog", "rain", "flicker", "glitch", "shake", "handheld", "red", "snow", "ash", "dust"}
 

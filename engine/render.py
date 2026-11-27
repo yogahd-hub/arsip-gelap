@@ -113,7 +113,7 @@ def make_vo(S, work, name):
        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse",
        "-ar", "24000", "-ac", "1", full)
     import wtime as WT
-    wa = WT.align(texts, full)
+    wa = WT.align(texts, full, S.get("lang", "id"))
     if not wa:
         raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
     x, sr = load_wav(full)
@@ -498,7 +498,7 @@ def overlay(img, t, k):
     if 0 <= tt < 2.4:
         a = int(255 * min(1, tt / 0.25, (2.4 - tt) / 0.3))
         lines = S["title"].upper().split("|")
-        fnt = font(F_TITLE, 150); y = 520
+        fnt = font(S.get("font_judul", F_TITLE), 150); y = 520
         for ln in lines:
             draw_text_center(d, ln, fnt, y, acc + (a,), 10, (0, 0, 0, a)); y += 160
     # kata kunci besar
@@ -706,7 +706,7 @@ def make_cover(S, img_path, accent, out):
 def write_caption(S, out):
     txt = S.get("caption", "").strip()
     if S.get("cta"): txt += "\n\n" + S["cta"].strip()
-    if S.get("sumber"): txt += "\n\nSumber: " + "; ".join(S["sumber"])
+    if S.get("sumber"): txt += ("\n\nSources: " if S.get("lang", "id") == "en" else "\n\nSumber: ") + "; ".join(S["sumber"])
     txt += "\n\n" + " ".join(S.get("hashtags", []))
     open(out, "w").write(txt.strip() + "\n")
 

@@ -25,6 +25,8 @@ STYLES = {
                "unsettling, realistic, night",
     "vhs":     "VHS camcorder still frame, 1990s, low light, noisy, washed colors, scan lines, realistic, unsettling",
     "sketsa":  "old charcoal sketch on aged paper, cross hatching, sepia, occult manuscript style, mysterious",
+    "vintage": "vintage hand-painted illustration, early twentieth century America, warm sepia and molasses-brown palette, "
+               "visible brushstrokes, soft cinematic lighting, nostalgic, highly detailed, historical accuracy",
     "noir":    "black and white film noir still, high contrast, hard shadows, rain, cinematic, mysterious",
 }
 SAFE = "no text, no watermark, no gore, no blood, vertical composition"
