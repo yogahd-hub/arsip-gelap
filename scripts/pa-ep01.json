@@ -16,7 +16,7 @@
  "edge_pitch": "+0Hz",
  "suara_fx": "polos",
  "font_judul": "fonts/Anton-Regular.ttf",
- "musik_volume": 0.5,
+ "musik_volume": 0.45,
  "3d": 0.8,
  "scenes": [
   {"text": "In nineteen nineteen, a wave killed twenty-one people in Boston.", "hl": ["Boston"], "kw": "BOSTON 1919", "hit": true, "cam": "push", "fx": ["dust"],
