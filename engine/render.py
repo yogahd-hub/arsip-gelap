@@ -55,8 +55,8 @@ def edge_tts(S, out):
     voice = S.get("edge_voice", "id-ID-GadisNeural")
     mp3 = out[:-4] + ".mp3"
     print(f"[vo] Edge TTS {voice}", flush=True)
-    sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "-8%"),
-       "--pitch", S.get("edge_pitch", "-2Hz"), "--text", full_text(S), "--write-media", mp3)
+    sh(sys.executable, "-m", "edge_tts", "--voice", voice, "--rate", S.get("edge_rate", "-12%"),
+       "--pitch", S.get("edge_pitch", "-8Hz"), "--text", full_text(S), "--write-media", mp3)
     sh("ffmpeg", "-y", "-loglevel", "error", "-i", mp3, "-ac", "1", out)
 
 
@@ -116,7 +116,23 @@ def make_vo(S, work, name):
     wa = WT.align(texts, full)
     if not wa:
         raise SystemExit("Sinkron kata gagal: suara tidak cocok dengan naskah. Cek suara manual / ganti voice.")
-    return full, wa
+    return seram(S, full), wa
+
+
+def seram(S, full):
+    """Efek suara seram tanpa mengubah durasi (sinkron teks tetap pas):
+    nada diturunkan sedikit, gema ruangan, dan bisikan samar yang mengikuti di belakang."""
+    mode = S.get("suara_fx", "seram")
+    if mode == "polos": return full
+    k = float(S.get("nada", 0.9))                      # 0.9 = sedikit lebih rendah & berat
+    out = full[:-4] + "_seram.wav"
+    flt = (f"[0:a]asetrate=24000*{k},aresample=24000,atempo={1 / k:.5f},highpass=f=80,"
+           f"equalizer=f=250:t=q:w=1:g=3,equalizer=f=3200:t=q:w=1.5:g=-2,asplit=2[d][w];"
+           f"[w]highpass=f=1800,adelay=90,volume=0.22,aecho=0.6:0.5:180:0.4[bisik];"
+           f"[d]aecho=0.8:0.55:60|130:0.22|0.12[dry];"
+           f"[dry][bisik]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[o]")
+    sh("ffmpeg", "-y", "-loglevel", "error", "-i", full, "-filter_complex", flt, "-map", "[o]", "-ar", "24000", "-ac", "1", out)
+    return out
 
 
 # ============================== TIMELINE ==============================
