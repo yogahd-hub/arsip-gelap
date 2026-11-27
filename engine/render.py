@@ -149,7 +149,7 @@ def _noise_tex(w, h, scale, seed, blur):
 def prep_fx(seed):
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     r = np.sqrt(((xx - W / 2) / (W / 2)) ** 2 + ((yy - H / 2) / (H / 1.7)) ** 2)
-    vig = np.clip(1.15 - 0.55 * r ** 1.8, 0.18, 1)[..., None]
+    vig = np.clip(1.12 - 0.5 * r ** 2.0, 0.22, 1.05)[..., None]
     rng = np.random.default_rng(seed)
     grain = [rng.normal(0, 1, (H // 2, W // 2)).astype(np.float32) for _ in range(4)]
     fog = _noise_tex(W * 2, H, 90, seed + 1, 40)
@@ -223,7 +223,7 @@ def render_scene_img(i, t, k):
 def grade(f, fxs, local_t, t, k):
     fx = G["fx"]; gaya = G["gaya"]
     lum = f.mean(2, keepdims=True)
-    sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.6)
+    sat = {"noir": 0.0, "sketsa": 0.25, "foto": 0.75, "vhs": 0.85}.get(gaya, 0.82)
     f = lum + (f - lum) * sat
     if gaya == "noir": f = np.clip((f - 128) * 1.35 + 118, 0, 255)
     elif gaya == "sketsa": f = f * np.array([1.08, 0.98, 0.82], np.float32)
@@ -232,7 +232,7 @@ def grade(f, fxs, local_t, t, k):
     if "fog" in fxs or gaya in ("lukisan", "manhwa"):
         off = int(t * 22) % W
         fog = fx["fog"][:, off:off + W][..., None]
-        f = f + (255 - f) * fog * (0.28 if "fog" in fxs else 0.12)
+        f = f + (200 - f) * np.clip(fog - 0.35, 0, 1) * (0.32 if "fog" in fxs else 0.12)
     if "rain" in fxs:
         r = np.roll(fx["rain"], int(t * 1400) % H, axis=0)
         r = np.roll(r, int(t * 200) % W, axis=1)[..., None]

@@ -2,8 +2,8 @@
 
 Urutan sumber:
 1. Gambar buatan sendiri: gambar/<nama-naskah>/<nomor-scene>.jpg|png|webp (mulai 1). Selalu menang.
-2. Pollinations (gratis). Tanpa key memakai endpoint anonim (lebih lambat, 1 gambar / ~15 detik).
-   Dengan secret POLLINATIONS_KEY memakai endpoint ber-key (lebih cepat, tanpa watermark).
+2. Pollinations (gratis). Tanpa key: endpoint anonim, 1 gambar / 45 detik, ukuran 576x1024, ada watermark
+   kecil, kadang "sibuk". Dengan secret POLLINATIONS_KEY (daftar gratis): lebih cepat, lebih besar, tanpa watermark.
 3. Kalau gagal semua: pakai ulang gambar adegan sebelumnya (dengan gerak kamera berbeda) + peringatan.
 """
 import os, io, time, glob, urllib.request, urllib.parse
@@ -95,8 +95,8 @@ def get_images(S, name, work):
         if offline:
             placeholder(i, prompt).save(out, quality=92); paths.append(out); continue
         im = None
-        for attempt in range(5):
-            wait = (4 if key else 16) - (time.time() - last_net)
+        for attempt in range(6):
+            wait = (4 if key else 50) - (time.time() - last_net)
             if wait > 0: time.sleep(wait)
             try:
                 last_net = time.time()
@@ -104,7 +104,7 @@ def get_images(S, name, work):
                 break
             except Exception as e:
                 print(f"[gambar] scene {i + 1} gagal ({e}); coba lagi", flush=True)
-                time.sleep(20 + attempt * 15)
+                time.sleep(10 if key else 30)
         if im is None:
             if paths:
                 print(f"::warning::Gambar scene {i + 1} gagal dibuat, memakai gambar scene sebelumnya. "
