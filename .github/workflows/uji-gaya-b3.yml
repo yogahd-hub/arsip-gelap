@@ -26,7 +26,7 @@ jobs:
           sudo apt-get update -qq || true
           command -v ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -q -r ../LP/requirements_base.txt onnxruntime huggingface_hub
+          pip install -q -r ../LP/requirements_base.txt onnxruntime huggingface_hub requests transformers==4.38.0
           cd ../LP && python $GITHUB_WORKSPACE/lab-lp/unduh.py
           echo "instalasi + unduh model: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
 
