@@ -1,0 +1,79 @@
+name: Uji Gaya B2 (AnimatedDrawings)
+
+on:
+  push:
+    branches: [uji-gaya-b2]
+    paths: ["lab-ad/**", ".github/workflows/uji-gaya-b2.yml"]
+  workflow_dispatch:
+
+jobs:
+  uji:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Siapkan server model (Docker torchserve AnimatedDrawings)
+        run: |
+          git clone --depth 1 https://github.com/facebookresearch/AnimatedDrawings ../AD
+          s=$(date +%s)
+          docker build -q -t docker_torchserve ../AD/torchserve
+          docker run -d --name ts -p 8080:8080 -p 8081:8081 docker_torchserve
+          for i in $(seq 1 90); do
+            r=$(curl -s http://localhost:8081/models || true)
+            echo "$r" | grep -q drawn_humanoid_pose_estimator && echo "$r" | grep -q drawn_humanoid_detector && break
+            sleep 10
+          done
+          curl -s http://localhost:8081/models
+          mkdir -p lab-out-b2 && echo "persiapan server: $(( $(date +%s) - s )) dtk" | tee -a lab-out-b2/waktu.txt
+
+      - name: Potong tokoh (rembg)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          pip install -q "rembg[cpu]" pillow
+          mkdir -p lab-ad/work
+          python lab-ad/prep.py lab-ad/input/gadis.png lab-ad/work/gadis_putih.png lab-out-b2/gadis_potong.png
+          cp lab-ad/work/gadis_putih.png lab-out-b2/
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.8"
+      - name: Install AnimatedDrawings (render tanpa layar)
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq libosmesa6 libosmesa6-dev freeglut3-dev > /dev/null
+          pip install -q -e ../AD
+          # mode tanpa layar
+          sed -i "s/'scene': {'ANIMATED_CHARACTERS': \[animated_drawing_dict\]},/'scene': {'ANIMATED_CHARACTERS': [animated_drawing_dict]}, 'view': {'USE_MESA': True},/" ../AD/examples/annotations_to_animation.py
+          grep -n USE_MESA ../AD/examples/annotations_to_animation.py
+
+      - name: Animasi zombie
+        env:
+          PYOPENGL_PLATFORM: osmesa
+        run: |
+          cd ../AD/examples
+          s=$(date +%s)
+          python image_to_animation.py $GITHUB_WORKSPACE/lab-ad/work/gadis_putih.png $GITHUB_WORKSPACE/lab-out-b2/zombie config/motion/zombie.yaml config/retarget/fair1_ppf.yaml || echo "zombie gagal" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
+          echo "zombie (deteksi + animasi): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
+          tail -20 logs/log.txt > $GITHUB_WORKSPACE/lab-out-b2/log_zombie.txt 2>/dev/null || true
+
+      - name: Animasi melambai (pakai rangka yang sama)
+        env:
+          PYOPENGL_PLATFORM: osmesa
+        run: |
+          cd ../AD/examples
+          mkdir -p $GITHUB_WORKSPACE/lab-out-b2/melambai
+          cp $GITHUB_WORKSPACE/lab-out-b2/zombie/{char_cfg.yaml,texture.png,mask.png} $GITHUB_WORKSPACE/lab-out-b2/melambai/ 2>/dev/null || true
+          s=$(date +%s)
+          python annotations_to_animation.py $GITHUB_WORKSPACE/lab-out-b2/melambai config/motion/wave_hello.yaml config/retarget/fair1_ppf.yaml || echo "melambai gagal" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
+          echo "melambai (animasi saja): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
+
+      - name: Simpan hasil ke cabang uji
+        if: always()
+        run: |
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add lab-out-b2 && git commit -m "Hasil uji Gaya B2" && git push || true
