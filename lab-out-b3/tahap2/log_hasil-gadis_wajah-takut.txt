@@ -1,34 +1,35 @@
-[07:09:51] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
+[0;93m2026-11-28 07:12:48.665933319 [W:onnxruntime:Default, device_discovery.cc:164 DiscoverDevicesForPlatform] GPU device discovery failed: device_discovery.cc:89 ReadFileContents Failed to open file: "/sys/class/drm/card0/device/vendor"[m
+[07:12:48] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
            /home/runner/lpw/liveportrait/base_models                            
            /appearance_feature_extractor.pth done.                              
            Load motion_extractor from                live_portrait_wrapper.py:49
            /home/runner/lpw/liveportrait/base_models                            
            /motion_extractor.pth done.                                          
-           Load warping_module from                  live_portrait_wrapper.py:52
+[07:12:49] Load warping_module from                  live_portrait_wrapper.py:52
            /home/runner/lpw/liveportrait/base_models                            
            /warping_module.pth done.                                            
-[07:09:52] Load spade_generator from                 live_portrait_wrapper.py:55
+           Load spade_generator from                 live_portrait_wrapper.py:55
            /home/runner/lpw/liveportrait/base_models                            
            /spade_generator.pth done.                                           
            Load stitching_retargeting_module from    live_portrait_wrapper.py:59
            /home/runner/lpw/liveportrait/retargeting                            
            _models/stitching_retargeting_module.pth                             
            done.                                                                
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795849972.486879    3684 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795849972.491508    3689 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795849972.501012    3690 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[ekspresi] wajah ok, mata=0.35 bibir=0.14, siap 5 dtk
+[ekspresi] frame 1/48 (10 dtk)
+[ekspresi] frame 13/48 (65 dtk)
+[ekspresi] frame 25/48 (120 dtk)
+[ekspresi] frame 37/48 (175 dtk)
+[ekspresi] selesai /home/runner/work/arsip-gelap/arsip-gelap/out/gadis_wajah_takut.mp4: 48 frame dihitung, 230 dtk total
+Exception ignored in: <function FaceLandmarker.__del__ at 0x74b880a02200>
 Traceback (most recent call last):
-  File "/home/runner/work/arsip-gelap/arsip-gelap/lab-lp/ekspresi.py", line 155, in <module>
-    main(a[0], a[1], float(a[2]), a[3], int(a[4]) if len(a) > 4 else 12)
-  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
-    return func(*args, **kwargs)
-  File "/home/runner/work/arsip-gelap/arsip-gelap/lab-lp/ekspresi.py", line 114, in main
-    pts = lima_titik(img)
-  File "/home/runner/work/arsip-gelap/arsip-gelap/lab-lp/ekspresi.py", line 33, in lima_titik
-    det = vision.FaceLandmarker.create_from_options(opt)
-  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/vision/face_landmarker.py", line 3157, in create_from_options
-    lib = mediapipe_c_bindings_lib.load_shared_library(_CTYPES_SIGNATURES)
-  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/core/mediapipe_c_bindings.py", line 86, in load_shared_library
-    raw_lib = load_raw_library()
-  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/core/mediapipe_c_bindings.py", line 57, in load_raw_library
-    _shared_lib = ctypes.CDLL(absolute_lib_path)
-  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/ctypes/__init__.py", line 374, in __init__
-    self._handle = _dlopen(self._name, mode)
-OSError: libEGL.so.1: cannot open shared object file: No such file or directory
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/vision/face_landmarker.py", line 3361, in __del__
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/vision/face_landmarker.py", line 3336, in close
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/core/serial_dispatcher.py", line 74, in shutdown_aware_handler
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/mediapipe/tasks/python/core/mediapipe_c_utils.py", line 126, in dispatcher_wrapper
+TypeError: 'NoneType' object is not callable
