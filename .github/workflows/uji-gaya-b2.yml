@@ -52,6 +52,18 @@ jobs:
           sed -i "s/'scene': {'ANIMATED_CHARACTERS': \[animated_drawing_dict\]},/'scene': {'ANIMATED_CHARACTERS': [animated_drawing_dict]}, 'view': {'USE_MESA': True},/" ../AD/examples/annotations_to_animation.py
           grep -n USE_MESA ../AD/examples/annotations_to_animation.py
 
+      - name: Diagnosa server model
+        run: |
+          for i in $(seq 1 60); do
+            st=$(curl -s -m 5 http://localhost:8081/models/drawn_humanoid_detector | grep -o '"status": *"[A-Z]*"' | head -1)
+            echo "$i $st"; echo "$st" | grep -q READY && break; sleep 10
+          done
+          curl -s -m 10 http://localhost:8081/models/drawn_humanoid_detector | tee lab-out-b2/status_detector.json
+          curl -s -m 10 http://localhost:8081/models/drawn_humanoid_pose_estimator | tee lab-out-b2/status_pose.json
+          echo "--- uji kirim gambar ---"
+          curl -s -m 180 -X POST http://localhost:8080/predictions/drawn_humanoid_detector -T lab-ad/work/gadis_putih.png | head -c 600 | tee lab-out-b2/uji_deteksi.txt; echo
+          docker logs ts 2>&1 | tail -80 > lab-out-b2/log_server.txt; tail -40 lab-out-b2/log_server.txt
+
       - name: Tahap 1 - deteksi tokoh + rangka
         run: |
           cd ../AD/examples
