@@ -30,22 +30,18 @@ jobs:
           cd ../LP && python $GITHUB_WORKSPACE/lab-lp/unduh.py
           echo "instalasi + unduh model: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
 
-      - name: Animasikan wajah
+      - name: Animasikan wajah (diagnosa 1 klip)
+        env:
+          OMP_NUM_THREADS: "4"
+          PYTHONUNBUFFERED: "1"
         run: |
           cd ../LP
-          run() {
-            src=$1; drv=$2; tag=$3
-            s=$(date +%s)
-            timeout 2400 python inference.py -s $GITHUB_WORKSPACE/lab-lp/input/$src -d assets/examples/driving/$drv \
-              -o $GITHUB_WORKSPACE/lab-out-b3/$tag --flag_force_cpu --no_flag_use_half_precision 2>&1 | tail -6 \
-              || echo "$tag gagal" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
-            echo "$tag ($src + $drv): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
-          }
-          run gadis_wajah.jpg d0.mp4 gadis_d0
-          run hantu_wajah.jpg d0.mp4 hantu_d0
-          run adegan_penuh.jpg d0.mp4 adegan_d0
-          run gadis_wajah.jpg d3.mp4 gadis_d3
-          ls -la $GITHUB_WORKSPACE/lab-out-b3/*/ || true
+          s=$(date +%s)
+          timeout 900 python -u inference.py -s $GITHUB_WORKSPACE/lab-lp/input/gadis_wajah.jpg -d assets/examples/driving/d0.mp4 \
+            -o $GITHUB_WORKSPACE/lab-out-b3/gadis_d0 --flag_force_cpu --no_flag_use_half_precision > $GITHUB_WORKSPACE/lab-out-b3/log_gadis_d0.txt 2>&1 \
+            || echo "gadis_d0 gagal/timeout (kode $?)" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
+          echo "gadis_d0: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
+          tail -40 $GITHUB_WORKSPACE/lab-out-b3/log_gadis_d0.txt
 
       - name: Simpan hasil ke cabang uji
         if: always()
