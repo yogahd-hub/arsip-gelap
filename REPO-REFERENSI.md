@@ -12,3 +12,9 @@
 - Hasil uji (cabang `uji-gaya-b2`, folder `lab-ad/`, hasil `lab-out-b2/`): deteksi tokoh gaya 3D akurat (99,7%), deteksi 5 dtk, render ±45 dtk per gerakan, tapi tampak seperti boneka kertas (badan gepeng saat menyamping, kaki melengkung), wajah diam.
 - Catatan teknis: Dockerfile asli sudah tidak bisa di-build; pakai `lab-ad/Dockerfile` (python:3.8-slim, torchserve 0.7.1, libgl1). Persiapan server ±12 menit.
 - Mungkin cocok untuk: sosok kecil/jauh yang berjalan, animasi gambar anak-anak, konten lucu.
+
+## #3 LivePortrait (KlingTeam, MIT) — berhasil, diarsipkan
+- Ekspresi wajah dari 1 gambar tanpa video penggerak (preset takut/seringai/menoleh/teriak/diam), InsightFace diganti MediaPipe agar aman monetisasi.
+- CPU GitHub ±5–7 dtk per frame per wajah; dibagi ke maks 20 mesin paralel → ±4 menit per video.
+- Kode: branch `gaya-b-kartun3d` (engine/ekspresi.py, engine/siapkan.py) dan uji di `uji-gaya-b3`.
+- Keputusan: tidak dipakai untuk Arsip Gelap (Gaya A dipilih); simpan untuk proyek lain.
