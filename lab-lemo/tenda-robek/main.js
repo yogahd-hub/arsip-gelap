@@ -10,10 +10,10 @@ await Promise.all(["400 40px Anton", "400 40px 'Special Elite'"].map(f => docume
 const IMG = await Promise.all(SB.scenes.map(s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'gambar/' + s.img; })));
 
 // —— Linimasa: tiap scene mulai saat narasinya mulai ——
-const GAP = .38, T0 = 1.0, XF = .35;
+const GAP = .22, T0 = .9, XF = .35;
 const SC = []; { let t = T0; SB.scenes.forEach((s, i) => { const id = `s${String(i + 1).padStart(2, '0')}`, d = DURS[id] || Math.max(2.5, s.text.length / 13); SC.push({ ...s, i, id, v0: t, v1: t + d }); t += d + GAP; }); }
 SC.forEach((s, i) => { s.a = i ? SC[i].v0 - .25 : 0; s.b = i < SC.length - 1 ? SC[i + 1].v0 - .25 : SC[i].v1 + 1.6; });
-const ENDC = SC.at(-1).b, DUR = ENDC + 3.2;
+const ENDC = SC.at(-1).b, DUR = ENDC + 2.6;
 
 // —— Kata per kata: waktu dari whisper bila jumlah kata cocok, kalau tidak dibagi menurut panjang huruf ——
 const clean = w => w.toLowerCase().replace(/[^\p{L}\p{N}-]/gu, '');

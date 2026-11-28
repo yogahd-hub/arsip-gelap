@@ -1,13 +1,13 @@
 [
- {"id": "s01", "voice": "id-ID-GadisNeural", "text": "Sembilan pendaki berpengalaman tewas dalam satu malam, dan penyebabnya masih diperdebatkan sampai hari ini.", "rate": "-4%"},
- {"id": "s02", "voice": "id-ID-GadisNeural", "text": "Akhir Januari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov berangkat mendaki Pegunungan Ural.", "rate": "-4%"},
- {"id": "s03", "voice": "id-ID-GadisNeural", "text": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.", "rate": "-4%"},
- {"id": "s04", "voice": "id-ID-GadisNeural", "text": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.", "rate": "-12%", "pitch": "-2Hz"},
- {"id": "s05", "voice": "id-ID-GadisNeural", "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.", "rate": "-4%"},
- {"id": "s06", "voice": "id-ID-GadisNeural", "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.", "rate": "-4%"},
- {"id": "s07", "voice": "id-ID-GadisNeural", "text": "Dua jasad ditemukan di bawah pohon cedar, hanya berpakaian dalam. Tiga lainnya tergeletak di lereng, seolah mencoba kembali ke tenda.", "rate": "-4%"},
- {"id": "s08", "voice": "id-ID-GadisNeural", "text": "Empat lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.", "rate": "-10%", "pitch": "-10Hz"},
- {"id": "s09", "voice": "id-ID-GadisNeural", "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.", "rate": "-2%"},
- {"id": "s10", "voice": "id-ID-GadisNeural", "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.", "rate": "-4%"},
- {"id": "s11", "voice": "id-ID-GadisNeural", "text": "Part dua, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?", "rate": "-12%", "pitch": "-2Hz"}
+ {"id": "s01", "voice": "id-ID-GadisNeural", "text": "Sembilan pendaki berpengalaman tewas dalam satu malam, dan penyebabnya masih diperdebatkan sampai hari ini.", "rate": "+10%"},
+ {"id": "s02", "voice": "id-ID-GadisNeural", "text": "Akhir Januari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov berangkat mendaki Pegunungan Ural.", "rate": "+10%"},
+ {"id": "s03", "voice": "id-ID-GadisNeural", "text": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.", "rate": "+10%"},
+ {"id": "s04", "voice": "id-ID-GadisNeural", "text": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.", "rate": "+0%", "pitch": "-2Hz"},
+ {"id": "s05", "voice": "id-ID-GadisNeural", "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.", "rate": "+10%"},
+ {"id": "s06", "voice": "id-ID-GadisNeural", "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.", "rate": "+10%"},
+ {"id": "s07", "voice": "id-ID-GadisNeural", "text": "Dua jasad ditemukan di bawah pohon cedar, hanya berpakaian dalam. Tiga lainnya tergeletak di lereng, seolah mencoba kembali ke tenda.", "rate": "+10%"},
+ {"id": "s08", "voice": "id-ID-GadisNeural", "text": "Empat lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.", "rate": "+2%", "pitch": "-10Hz"},
+ {"id": "s09", "voice": "id-ID-GadisNeural", "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.", "rate": "+10%"},
+ {"id": "s10", "voice": "id-ID-GadisNeural", "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.", "rate": "+10%"},
+ {"id": "s11", "voice": "id-ID-GadisNeural", "text": "Part dua, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?", "rate": "+0%", "pitch": "-2Hz"}
 ]
