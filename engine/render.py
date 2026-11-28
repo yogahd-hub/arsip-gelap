@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 sys.path.insert(0, os.path.dirname(__file__))
 import images as IMG
 import depth as DEP
+import elemen as EL
 import cv2
 
 W, H, FPS = 1080, 1920, 30
@@ -442,6 +443,16 @@ def render_scene_img(i, t, k):
     sx = cv2.resize(sx.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     sy = cv2.resize(sy.astype(np.float32), (W, H), interpolation=cv2.INTER_LINEAR)
     out = cv2.remap(img, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    if sc.get("elemen"):                                      # elemen bergerak, ikut posisi kamera
+        bw, bh = x1 - x0, y1 - y0; lst = []
+        for e in map(EL.norm, sc["elemen"]):
+            e = dict(e)
+            if "x" in e: e["x"] = (e["x"] * iw - x0) / bw
+            if "y" in e: e["y"] = (e["y"] * ih - y0) / bh
+            if e["tipe"] in ("sosok", "lentera"): e["besar"] = e["besar"] * ih / bh
+            elif e["tipe"] in ("mata", "lilin", "gagak"): e["besar"] = e["besar"] * iw / bw
+            lst.append(e)
+        pim = Image.fromarray(out); EL.draw(pim, lst, t, t - a, b - a); out = np.asarray(pim)
     return out.astype(np.float32), fxs, t - a
 
 
