@@ -18,3 +18,11 @@
 - CPU GitHub ±5–7 dtk per frame per wajah; dibagi ke maks 20 mesin paralel → ±4 menit per video.
 - Kode: branch `gaya-b-kartun3d` (engine/ekspresi.py, engine/siapkan.py) dan uji di `uji-gaya-b3`.
 - Keputusan: tidak dipakai untuk Arsip Gelap (Gaya A dipilih); simpan untuk proyek lain.
+
+## #4 lemomo-ai/lemo-opuscar (99 gaya film dari kode) — diuji 28 Nov 2026
+- Isi: library gaya film; tiap gaya punya STYLE.md + demo. Film dibuat seluruhnya oleh kode (three.js/Canvas di Chrome headless, suara & mix Python), tanpa AI video. Kode MIT; panduan gaya CC BY-NC 4.0 tapi film yang dibuat boleh komersial, tanpa wajib kredit.
+- Uji: gaya **Liminal Found Footage** → film fiksi "Piket Malam" 39 dtk, 9:16 (bingkai camcorder 4:3 di tengah, takarir di bawah). Cabang `uji-gaya-b4`, folder `lab-lemo/piket-malam/`, workflow `.github/workflows/lemo-render.yml`, hasil di Releases `uji-lemo-…`.
+- Kecepatan di GitHub (tanpa GPU, mode swiftshader, 4 worker): ±30 menit render gambar (936 frame ≈ 7,6 dtk/frame/worker) + ±2 menit suara/mix/mux. Total run ±33 menit, jauh di bawah batas 6 jam.
+- Suara: edge-tts `id-ID-ArdiNeural` / `id-ID-GadisNeural` (gratis, online), dicek whisper `small`. Efek suara prosedural, tanpa musik. Hasil −14 LUFS, file ±55 MB.
+- Setiap video baru = Claude menulis ulang kode adegan (ruang, kamera, linimasa, mix); tidak bisa dari JSON saja. Tapi mesin satu gaya bisa dipakai ulang: ganti cerita = ganti `story.js`, `lines.json`, `subs.js`, teks di `tex.js`.
+- Cocok untuk: seri "kaset temuan" Arsip Gelap (cerita fiksi/legenda bergaya rekaman 90-an), gaya lain library (Thermal Camera, Silent Film, Scratchboard) untuk variasi.
