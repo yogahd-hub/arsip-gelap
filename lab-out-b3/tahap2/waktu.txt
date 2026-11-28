@@ -6,3 +6,7 @@ instalasi: 68 dtk
 gadis_wajah teriak (4 dtk video): 3 dtk
 instalasi: 71 dtk
 hantu_wajah seringai (4 dtk video): 2 dtk
+instalasi: 66 dtk
+instalasi: 56 dtk
+instalasi: 58 dtk
+instalasi: 75 dtk
