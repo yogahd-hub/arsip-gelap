@@ -1,0 +1,17 @@
+bagian 0 instalasi: 61 dtk
+bagian 0 hitung: 39 dtk
+bagian 1 instalasi: 62 dtk
+bagian 1 hitung: 73 dtk
+bagian 2 instalasi: 66 dtk
+bagian 2 hitung: 55 dtk
+bagian 3 instalasi: 66 dtk
+bagian 3 hitung: 87 dtk
+bagian 4 instalasi: 69 dtk
+bagian 4 hitung: 75 dtk
+bagian 5 instalasi: 74 dtk
+bagian 5 hitung: 73 dtk
+bagian 6 instalasi: 65 dtk
+bagian 6 hitung: 88 dtk
+bagian 7 instalasi: 69 dtk
+bagian 7 hitung: 90 dtk
+gabung: 26 dtk
