@@ -58,7 +58,7 @@ def semua_wajah(img_rgb):
             jarak = np.linalg.norm(pt[0] - pt[1])
             if jarak < 8: continue
             c = pt[:2].mean(0)
-            if all(np.linalg.norm(c - q[:2].mean(0)) > 0.8 * jarak for q in hasil):
+            if all(np.linalg.norm(c - q[:2].mean(0)) > 1.6 * max(jarak, np.linalg.norm(q[0] - q[1])) for q in hasil):
                 hasil.append(pt)
     hasil.sort(key=lambda q: q[:, 0].mean())                      # urut kiri -> kanan
     return hasil
@@ -116,7 +116,7 @@ def preset(nama, t, D):
         p["ex"] = -22 * lead * (1 - 0.6 * turn); p["yaw"] += -20 * turn; p["alis"] = 9 * turn
         p["mulut"] = 15 * turn
     elif nama == "teriak":
-        p["mulut"] = 85 * r + 10 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
+        p["mulut"] = 38 * r + 5 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
         p["pitch"] += 7 * r; p["roll"] += 1.5 * math.sin(17 * t) * r
     return p
 

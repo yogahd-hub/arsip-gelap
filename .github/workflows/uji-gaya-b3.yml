@@ -14,9 +14,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { gambar: adegan_penuh, preset: "takut,seringai", nama: adegan_takut_seringai }
-          - { gambar: adegan_penuh, preset: "menoleh,seringai", nama: adegan_menoleh_seringai }
-          - { gambar: gadis_wajah,  preset: teriak, nama: gadis_teriak_v2 }
+          - { gambar: adegan_penuh, preset: "takut,seringai", nama: adegan_takut_seringai_v2 }
+          - { gambar: gadis_wajah,  preset: teriak, nama: gadis_teriak_v3 }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -54,7 +53,7 @@ jobs:
           cd ../LP
           s=$(date +%s)
           python $GITHUB_WORKSPACE/lab-lp/ekspresi.py $GITHUB_WORKSPACE/lab-lp/input/${{ matrix.gambar }}.jpg \
-            "${{ matrix.preset }}" 4 $GITHUB_WORKSPACE/out/${{ matrix.nama }}.mp4 12 2>&1 | tee $GITHUB_WORKSPACE/out/log.txt
+            "${{ matrix.preset }}" 4 $GITHUB_WORKSPACE/out/${{ matrix.nama }}.mp4 10 2>&1 | tee $GITHUB_WORKSPACE/out/log.txt
           echo "${{ matrix.nama }} (4 dtk video): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/out/waktu.txt
 
       - uses: actions/upload-artifact@v4
@@ -76,9 +75,9 @@ jobs:
           path: unduhan
       - name: Gabung & commit
         run: |
-          mkdir -p lab-out-b3/tahap2b
-          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2b/ 2>/dev/null || true
-            cp $d/log.txt lab-out-b3/tahap2b/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2b/waktu.txt 2>/dev/null || true; done
-          cat lab-out-b3/tahap2b/waktu.txt || true
+          mkdir -p lab-out-b3/tahap2c
+          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2c/ 2>/dev/null || true
+            cp $d/log.txt lab-out-b3/tahap2c/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2c/waktu.txt 2>/dev/null || true; done
+          cat lab-out-b3/tahap2c/waktu.txt || true
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
           git add lab-out-b3 && git commit -m "Hasil uji Gaya B3 tahap 2" && git push || true
