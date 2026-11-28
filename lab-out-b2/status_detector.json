@@ -12,37 +12,37 @@
     "workers": [
       {
         "id": "9004",
-        "startTime": "2026-11-28T04:47:37.570Z",
-        "status": "UNLOADING",
-        "memoryUsage": 0,
-        "pid": 862,
+        "startTime": "2026-11-28T05:26:05.922Z",
+        "status": "READY",
+        "memoryUsage": 542732288,
+        "pid": 140,
         "gpu": false,
         "gpuUsage": "N/A"
       },
       {
         "id": "9005",
-        "startTime": "2026-11-28T04:47:37.570Z",
-        "status": "UNLOADING",
-        "memoryUsage": 0,
-        "pid": 854,
+        "startTime": "2026-11-28T05:26:05.923Z",
+        "status": "READY",
+        "memoryUsage": 543133696,
+        "pid": 141,
         "gpu": false,
         "gpuUsage": "N/A"
       },
       {
         "id": "9006",
-        "startTime": "2026-11-28T04:47:37.571Z",
-        "status": "UNLOADING",
-        "memoryUsage": 0,
-        "pid": 876,
+        "startTime": "2026-11-28T05:26:05.923Z",
+        "status": "READY",
+        "memoryUsage": 542961664,
+        "pid": 142,
         "gpu": false,
         "gpuUsage": "N/A"
       },
       {
         "id": "9007",
-        "startTime": "2026-11-28T04:47:37.571Z",
-        "status": "UNLOADING",
-        "memoryUsage": 0,
-        "pid": 869,
+        "startTime": "2026-11-28T05:26:05.924Z",
+        "status": "READY",
+        "memoryUsage": 542666752,
+        "pid": 145,
         "gpu": false,
         "gpuUsage": "N/A"
       }
