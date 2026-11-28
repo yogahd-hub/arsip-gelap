@@ -18,8 +18,9 @@ jobs:
       - name: Siapkan server model (Docker torchserve AnimatedDrawings)
         run: |
           git clone --depth 1 https://github.com/facebookresearch/AnimatedDrawings ../AD
+          mkdir -p lab-out-b2
           s=$(date +%s)
-          docker build -q -t docker_torchserve ../AD/torchserve
+          docker build --progress=plain -t docker_torchserve ../AD/torchserve 2>&1 | tee lab-out-b2-build.log | tail -60; test ${PIPESTATUS[0]} -eq 0
           docker run -d --name ts -p 8080:8080 -p 8081:8081 docker_torchserve
           for i in $(seq 1 90); do
             r=$(curl -s http://localhost:8081/models || true)
