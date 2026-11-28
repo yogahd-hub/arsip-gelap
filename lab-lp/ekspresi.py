@@ -29,6 +29,26 @@ def _pt5(L, w, h, x0=0.0, y0=0.0, k=1.0):
     return np.stack([le, re, P[1], P[61], P[291]]).astype(np.float32)
 
 
+def wajar(pt):
+    """Buang 'wajah' palsu (pohon, bulan): susunan mata-hidung-mulut harus masuk akal."""
+    e = np.linalg.norm(pt[0] - pt[1]); m = np.linalg.norm(pt[3] - pt[4])
+    mata_y = (pt[0][1] + pt[1][1]) / 2; mulut_y = (pt[3][1] + pt[4][1]) / 2
+    v = (mulut_y - mata_y) / max(e, 1e-3)
+    return 0.4 < m / e < 1.4 and 0.5 < v < 1.8 and mata_y < pt[2][1] < mulut_y
+
+
+def cek_ulang(det, img, pt, mp):
+    """Potong ketat di sekitar kandidat, perbesar, deteksi lagi; wajah asli muncul lagi di tempat yang sama."""
+    e = np.linalg.norm(pt[0] - pt[1]); c = pt.mean(0); r = int(2.2 * e)
+    H, W = img.shape[:2]; x0, y0 = max(0, int(c[0]) - r), max(0, int(c[1]) - r)
+    crop = np.ascontiguousarray(img[y0:min(H, int(c[1]) + r), x0:min(W, int(c[0]) + r)])
+    k = 512 / max(crop.shape[:2]); crop = cv2.resize(crop, (int(crop.shape[1] * k), int(crop.shape[0] * k)))
+    for L in det.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(crop))).face_landmarks or []:
+        q = _pt5(L, crop.shape[1], crop.shape[0], x0, y0, k)
+        if np.linalg.norm(q.mean(0) - c) < 0.35 * e: return True
+    return False
+
+
 def semua_wajah(img_rgb):
     """Cari semua wajah, termasuk yang kecil di adegan penuh: gambar utuh dulu, lalu potongan bertumpuk yang diperbesar."""
     import mediapipe as mp
@@ -58,6 +78,7 @@ def semua_wajah(img_rgb):
             jarak = np.linalg.norm(pt[0] - pt[1])
             if jarak < 8: continue
             c = pt[:2].mean(0)
+            if not wajar(pt) or not cek_ulang(det, img_rgb, pt, mp): continue
             if all(np.linalg.norm(c - q[:2].mean(0)) > 1.6 * max(jarak, np.linalg.norm(q[0] - q[1])) for q in hasil):
                 hasil.append(pt)
     hasil.sort(key=lambda q: q[:, 0].mean())                      # urut kiri -> kanan
@@ -101,7 +122,7 @@ def kedip(t, period=2.9, off=0.6):
 
 def preset(nama, t, D):
     p = dict(pitch=1.5 * math.sin(0.45 * t), yaw=2.0 * math.sin(0.6 * t), roll=0.8 * math.sin(0.35 * t),
-             ex=0.0, ey=0.0, alis=0.0, senyum=0.0, mulut=0.0, mata=kedip(t))
+             ex=0.0, ey=0.0, buka=0.0, alis=0.0, senyum=0.0, mulut=0.0, mata=kedip(t))
     r = ease(t / max(D * 0.4, 0.1))
     if nama == "takut":
         p["alis"] = 14 * r; p["mata"] *= 1.0 + 0.18 * r
@@ -116,7 +137,7 @@ def preset(nama, t, D):
         p["ex"] = -22 * lead * (1 - 0.6 * turn); p["yaw"] += -20 * turn; p["alis"] = 9 * turn
         p["mulut"] = 15 * turn
     elif nama == "teriak":
-        p["mulut"] = 38 * r + 5 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
+        p["mulut"] = 12 * r; p["buka"] = 0.42 * r + 0.04 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
         p["pitch"] += 7 * r; p["roll"] += 1.5 * math.sin(17 * t) * r
     return p
 
@@ -145,9 +166,9 @@ def main(src, presets, detik, out, fps=12):
         F.append(dict(crop=crop, lmk=lmk, info=info, f_s=lp.extract_feature_3d(I_s), x_s=lp.transform_keypoint(info),
                       R_s=get_rotation_matrix(info["pitch"], info["yaw"], info["roll"]),
                       mask=prepare_paste_back(inf.mask_crop, crop["M_c2o"], dsize=(img.shape[1], img.shape[0])),
-                      eye0=float(calc_eye_close_ratio(lmk[None]).mean()), preset=daftar[min(i, len(daftar) - 1)],
+                      eye0=float(calc_eye_close_ratio(lmk[None]).mean()), lip0=float(calc_lip_close_ratio(lmk[None])[0][0]), preset=daftar[min(i, len(daftar) - 1)],
                       off=0.37 * i))
-        print(f"[ekspresi] wajah {i + 1}: lebar mata {np.linalg.norm(pts[0] - pts[1]):.0f}px, preset {F[-1]['preset']}", flush=True)
+        print(f"[ekspresi] wajah {i + 1} di ({pts[:, 0].mean():.0f},{pts[:, 1].mean():.0f}): lebar mata {np.linalg.norm(pts[0] - pts[1]):.0f}px, preset {F[-1]['preset']}", flush=True)
 
     n = max(2, int(round(detik * fps)))
     tmp = out + ".frames"; os.makedirs(tmp, exist_ok=True)
@@ -164,6 +185,8 @@ def main(src, presets, detik, out, fps=12):
             if p["mulut"]: d = aaa(d, p["mulut"])
             x_d = info["scale"] * (info["kp"] @ R_new + d) + info["t"]
             x_d = x_d + lp.retarget_eye(f["x_s"], lp.calc_combined_eye_ratio([[f["eye0"] * p["mata"]]], f["lmk"]))
+            if p["buka"]:
+                x_d = x_d + lp.retarget_lip(f["x_s"], lp.calc_combined_lip_ratio([f["lip0"] + p["buka"]], f["lmk"]))
             x_d = lp.stitching(f["x_s"], x_d)
             o = lp.parse_output(lp.warp_decode(f["f_s"], f["x_s"], x_d)["out"])[0]
             full = paste_back(o, f["crop"]["M_c2o"], full, f["mask"])
