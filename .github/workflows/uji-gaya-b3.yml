@@ -14,8 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { gambar: adegan_penuh, preset: "takut,seringai", nama: adegan_takut_seringai_v3 }
-          - { gambar: gadis_wajah,  preset: teriak, nama: gadis_teriak_v4 }
+          - { gambar: adegan_penuh, preset: "takut,seringai", nama: adegan_takut_seringai_v4 }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
@@ -75,9 +74,9 @@ jobs:
           path: unduhan
       - name: Gabung & commit
         run: |
-          mkdir -p lab-out-b3/tahap2d
-          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2d/ 2>/dev/null || true
-            cp $d/log.txt lab-out-b3/tahap2d/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2d/waktu.txt 2>/dev/null || true; done
-          cat lab-out-b3/tahap2d/waktu.txt || true
+          mkdir -p lab-out-b3/tahap2e
+          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2e/ 2>/dev/null || true
+            cp $d/log.txt lab-out-b3/tahap2e/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2e/waktu.txt 2>/dev/null || true; done
+          cat lab-out-b3/tahap2e/waktu.txt || true
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
           git add lab-out-b3 && git commit -m "Hasil uji Gaya B3 tahap 2" && git push || true

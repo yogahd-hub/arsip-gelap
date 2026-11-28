@@ -37,6 +37,13 @@ def wajar(pt):
     return 0.4 < m / e < 1.4 and 0.5 < v < 1.8 and mata_y < pt[2][1] < mulut_y
 
 
+def terang(img, pt):
+    """Bulan purnama sering 'terlihat' seperti wajah: area sangat terang & pucat dibuang."""
+    e = np.linalg.norm(pt[0] - pt[1]); c = pt.mean(0).astype(int); r = max(3, int(0.8 * e))
+    a = img[max(0, c[1] - r):c[1] + r, max(0, c[0] - r):c[0] + r].astype(np.float32)
+    return a.size > 0 and a.mean() > 180 and a.std(axis=2).mean() < 40
+
+
 def cek_ulang(det, img, pt, mp):
     """Potong ketat di sekitar kandidat, perbesar, deteksi lagi; wajah asli muncul lagi di tempat yang sama."""
     e = np.linalg.norm(pt[0] - pt[1]); c = pt.mean(0); r = int(2.2 * e)
@@ -78,7 +85,7 @@ def semua_wajah(img_rgb):
             jarak = np.linalg.norm(pt[0] - pt[1])
             if jarak < 8: continue
             c = pt[:2].mean(0)
-            if not wajar(pt) or not cek_ulang(det, img_rgb, pt, mp): continue
+            if not wajar(pt) or terang(img_rgb, pt) or not cek_ulang(det, img_rgb, pt, mp): continue
             if all(np.linalg.norm(c - q[:2].mean(0)) > 1.6 * max(jarak, np.linalg.norm(q[0] - q[1])) for q in hasil):
                 hasil.append(pt)
     hasil.sort(key=lambda q: q[:, 0].mean())                      # urut kiri -> kanan
@@ -137,7 +144,7 @@ def preset(nama, t, D):
         p["ex"] = -22 * lead * (1 - 0.6 * turn); p["yaw"] += -20 * turn; p["alis"] = 9 * turn
         p["mulut"] = 15 * turn
     elif nama == "teriak":
-        p["mulut"] = 12 * r; p["buka"] = 0.42 * r + 0.04 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
+        p["mulut"] = 12 * r; p["buka"] = 0.55 * r + 0.05 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
         p["pitch"] += 7 * r; p["roll"] += 1.5 * math.sin(17 * t) * r
     return p
 
