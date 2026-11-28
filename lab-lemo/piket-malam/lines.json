@@ -1,8 +1,8 @@
 [
- {"id": "o1", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Piket malam. Jam dua belas kurang sepuluh."},
- {"id": "o2", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor satu. Semua kelas sudah dikunci."},
- {"id": "o3", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor dua. Lampu koridor tetap menyala."},
- {"id": "o4", "voice": "id-ID-ArdiNeural", "rate": "-14%", "text": "Nomor tiga. Jangan menjawab, kalau namamu dipanggil."},
+ {"id": "o1", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Piket malam. Jam dua belas kurang sepuluh.", "asr": "Piket Malam Jam 12 kurang 10"},
+ {"id": "o2", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor satu. Semua kelas sudah dikunci.", "asr": "Nomor 1. Semua kelas sudah di kunci."},
+ {"id": "o3", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor dua. Lampu koridor tetap menyala.", "asr": "Nomor 2. Lampu koridor tetap menyala."},
+ {"id": "o4", "voice": "id-ID-ArdiNeural", "rate": "-14%", "text": "Nomor tiga. Jangan menjawab, kalau namamu dipanggil.", "asr": "Nomor 3. Jangan menjawab kalau namamu dipanggil."},
  {"id": "c1", "voice": "id-ID-GadisNeural", "rate": "-28%", "pitch": "-8Hz", "text": "Pak Darto."},
  {"id": "o5", "voice": "id-ID-ArdiNeural", "rate": "-12%", "text": "Jangan dijawab."},
  {"id": "c2", "voice": "id-ID-GadisNeural", "rate": "-22%", "pitch": "-6Hz", "text": "Pak Darto."}

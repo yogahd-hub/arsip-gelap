@@ -74,8 +74,8 @@ for e in ev('line'):
     i, t, who = e['id'], e['t'], e['who']; x = load_voice(i)
     if who == 'ME': y = murmur(x); put(vo, y, t, .55, -.04)
     elif who == 'WH': y = murmur(x, .7); put(vo, y, t, .36, -.04)
-    elif who == 'FAR': y2 = far(x); y2 = y2 / (np.abs(y2).max() + 1e-9); put(vo, y2, t, .2); y = y2[:, 0]
-    else: y = near(x); put(vo, y, t, .3, -.55)
+    elif who == 'FAR': y2 = far(x); y2 = y2 / (np.abs(y2).max() + 1e-9); put(vo, y2, t, .34); y = y2[:, 0]
+    else: y = near(x); put(vo, y, t, .45, -.55)
     sf.write(os.path.join(HERE, 'voices_fx', i + '.wav'), np.asarray(y, np.float32), SR)
 
 # ———— Dengung TL 100 Hz + balast ————
@@ -85,7 +85,7 @@ hum = sum(a * np.sin(k * ph + k * 1.3) for k, a in [(1, 1.), (2, .55), (3, .42),
 buzz = bp(np.sign(np.sin(ph)) * .3 + nz(N) * .05, 900, 3200, 2) * .5
 whine = np.sin(2 * np.pi * 8700 * tt + .3 * np.sin(2 * np.pi * .2 * tt)) * .05
 # setelah lampu ujung padam, dengung sedikit lebih tipis; setelah sunyi kembali serentak sedikit lebih keras
-lvl = np.interp(tt, [0, DIE[0], DIE[-1] + .2, h1, h1 + .05, h1 + 3, DUR + 1], [1, 1, .85, .85, 1.25, 1.0, 1.0])
+lvl = np.interp(tt, [0, DIE[0], DIE[-1] + .2, h1, h1 + .05, h1 + 3, DUR + 1], [1, 1, .85, .85, 1.15, .9, .9])
 hum_bed = (hum * .1 + buzz * .05 + whine * .22) * G * lvl
 for k in range(8):
     t0 = rng.uniform(3, 24); d = rng.uniform(.4, 1.1); n = sec(d)
@@ -170,7 +170,7 @@ while t < TOFF - .4:
     t += per * rng.uniform(.92, 1.08)
 
 # ———— Master ————
-mix = hb * .9 + hs + dr + fx + br + vo
+mix = hb * .5 + hs + dr + fx + br + vo
 # SUNYI: nol digital, termasuk ekor gema
 mix[(tt >= h0) & (tt < h1)] = 0
 mix[tt > TOFF + .9] = 0
