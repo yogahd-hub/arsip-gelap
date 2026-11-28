@@ -1,4 +1,4 @@
-name: Uji Gaya B3 (LivePortrait, tahap 2 - ekspresi otomatis)
+name: Uji Gaya B3 (LivePortrait, render paralel)
 
 on:
   push:
@@ -6,64 +6,70 @@ on:
     paths: ["lab-lp/**", ".github/workflows/uji-gaya-b3.yml"]
   workflow_dispatch:
 
+env:
+  GAMBAR: adegan_penuh
+  PRESET: "takut,seringai"
+  DETIK: "4"
+  FPS: "10"
+  NAMA: adegan_paralel
+
 jobs:
-  ekspresi:
+  bagian:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
-        include:
-          - { gambar: adegan_penuh, preset: "takut,seringai", nama: adegan_takut_seringai_v4 }
+        i: [0, 1, 2, 3, 4, 5, 6, 7]     # 8 mesin gratis sekaligus, masing-masing menghitung 1/8 frame
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - uses: actions/cache@v4
+      - name: Cache paket Python + model
+        id: cache
+        uses: actions/cache@v4
         with:
           path: |
-            ~/.cache/pip
+            ${{ env.pythonLocation }}
             ~/lpw
-          key: lp-v1
+          key: lp-env-v2-${{ env.pythonLocation }}
 
       - name: Install (CPU, tanpa InsightFace)
         run: |
           s=$(date +%s); mkdir -p out
-          git clone --depth 1 https://github.com/KlingTeam/LivePortrait ../LP
+          git clone -q --depth 1 https://github.com/KlingTeam/LivePortrait ../LP
           sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgles2 libgl1 > /dev/null
-          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
-          pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
-          [ -f ~/lpw/liveportrait/landmark.onnx ] || python lab-lp/unduh.py ~/lpw
-          rm -rf ../LP/pretrained_weights && ln -s ~/lpw ../LP/pretrained_weights && ls ../LP/pretrained_weights/liveportrait/base_models
-          [ -f ~/lpw/face_landmarker.task ] || curl -sSL -o ~/lpw/face_landmarker.task \
-            https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
-          echo "instalasi: $(( $(date +%s) - s )) dtk" | tee out/waktu.txt
+          if [ "${{ steps.cache.outputs.cache-hit }}" != "true" ]; then
+            pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
+            pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
+            python lab-lp/unduh.py ~/lpw
+            curl -sSL -o ~/lpw/face_landmarker.task \
+              https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          fi
+          rm -rf ../LP/pretrained_weights && ln -s ~/lpw ../LP/pretrained_weights
+          echo "bagian ${{ matrix.i }} instalasi: $(( $(date +%s) - s )) dtk" | tee out/waktu.txt
 
-      - name: Render ekspresi ${{ matrix.preset }} pada ${{ matrix.gambar }}
+      - name: Hitung frame bagian ${{ matrix.i }}/8
         env:
           OMP_NUM_THREADS: "4"
-          PYTHONUNBUFFERED: "1"
           MP_FACE_MODEL: /home/runner/lpw/face_landmarker.task
         run: |
           set -o pipefail
-          cd ../LP
-          s=$(date +%s)
-          python $GITHUB_WORKSPACE/lab-lp/ekspresi.py $GITHUB_WORKSPACE/lab-lp/input/${{ matrix.gambar }}.jpg \
-            "${{ matrix.preset }}" 4 $GITHUB_WORKSPACE/out/${{ matrix.nama }}.mp4 10 2>&1 | tee $GITHUB_WORKSPACE/out/log.txt
-          echo "${{ matrix.nama }} (4 dtk video): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/out/waktu.txt
+          cd ../LP; s=$(date +%s)
+          python -u $GITHUB_WORKSPACE/lab-lp/ekspresi.py $GITHUB_WORKSPACE/lab-lp/input/$GAMBAR.jpg "$PRESET" $DETIK \
+            $GITHUB_WORKSPACE/out/$NAMA.mp4 $FPS ${{ matrix.i }}/8 2>&1 | grep -v "^W0000\|^I0000" | tee -a $GITHUB_WORKSPACE/out/log.txt
+          echo "bagian ${{ matrix.i }} hitung: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/out/waktu.txt
 
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: hasil-${{ matrix.nama }}
+          name: bagian-${{ matrix.i }}
           path: out/
+          retention-days: 1
 
-  simpan:
-    needs: ekspresi
-    if: always()
+  gabung:
+    needs: bagian
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -72,11 +78,20 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           path: unduhan
-      - name: Gabung & commit
+      - name: Satukan frame jadi video 30 fps
         run: |
-          mkdir -p lab-out-b3/tahap2e
-          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2e/ 2>/dev/null || true
-            cp $d/log.txt lab-out-b3/tahap2e/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2e/waktu.txt 2>/dev/null || true; done
-          cat lab-out-b3/tahap2e/waktu.txt || true
+          s=$(date +%s)
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          mkdir -p frames lab-out-b3/paralel
+          cp unduhan/*/$NAMA.mp4.frames/*.png frames/
+          ls frames | wc -l
+          ffmpeg -y -loglevel error -framerate $FPS -i frames/%04d.png \
+            -vf "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 lab-out-b3/paralel/$NAMA.mp4
+          cat unduhan/*/waktu.txt > lab-out-b3/paralel/waktu.txt
+          echo "gabung: $(( $(date +%s) - s )) dtk" | tee -a lab-out-b3/paralel/waktu.txt
+          cat lab-out-b3/paralel/waktu.txt
+      - name: Simpan hasil
+        run: |
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
-          git add lab-out-b3 && git commit -m "Hasil uji Gaya B3 tahap 2" && git push || true
+          git add lab-out-b3/paralel && git commit -qm "Hasil uji render paralel Gaya B3" && git pull -q --rebase && git push -q

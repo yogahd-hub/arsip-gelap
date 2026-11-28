@@ -1,7 +1,8 @@
 """Ekspresi wajah otomatis dengan LivePortrait (MIT) + MediaPipe (Apache-2.0). Tanpa video penggerak, tanpa InsightFace.
 
 Pakai (dari folder LivePortrait):
-  python ekspresi.py <gambar> <preset> <detik> <keluaran.mp4> [fps_hitung=12]
+  python ekspresi.py <gambar> <preset> <detik> <keluaran.mp4> [fps_hitung=12] [bagian i/N]
+  python ekspresi.py gabung <keluaran.mp4.frames> <fps_hitung> <keluaran.mp4>   (setelah semua bagian selesai)
 Preset: diam, takut, seringai, menoleh, teriak. Beberapa wajah: "takut,seringai" (urut kiri->kanan)
 """
 import math, os, subprocess, sys, time
@@ -151,7 +152,7 @@ def preset(nama, t, D):
 
 # ---------------------------------------------------------------- utama
 @torch.no_grad()
-def main(src, presets, detik, out, fps=12):
+def main(src, presets, detik, out, fps=12, bagian=None):
     t0 = time.time()
     inf = InferenceConfig(flag_force_cpu=True, flag_use_half_precision=False)
     ccfg = CropConfig()
@@ -179,7 +180,9 @@ def main(src, presets, detik, out, fps=12):
 
     n = max(2, int(round(detik * fps)))
     tmp = out + ".frames"; os.makedirs(tmp, exist_ok=True)
-    for k in range(n):
+    # bagian "i/N": mesin ke-i hanya menghitung frame k dengan k % N == i (beban rata), digabung di akhir
+    bi, bn = (int(x) for x in bagian.split("/")) if bagian else (0, 1)
+    for k in range(bi, n, bn):
         t = k / fps; full = img
         for f in F:
             info = f["info"]; p = preset(f["preset"], t + f["off"], detik)
@@ -198,14 +201,24 @@ def main(src, presets, detik, out, fps=12):
             o = lp.parse_output(lp.warp_decode(f["f_s"], f["x_s"], x_d)["out"])[0]
             full = paste_back(o, f["crop"]["M_c2o"], full, f["mask"])
         cv2.imwrite(f"{tmp}/{k:04d}.png", cv2.cvtColor(full, cv2.COLOR_RGB2BGR))
-        if k % 12 == 0: print(f"[ekspresi] frame {k + 1}/{n} ({time.time() - t0:.0f} dtk)", flush=True)
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/%04d.png",
-                    "-vf", "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=trunc(iw/2)*2:trunc(ih/2)*2",
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", out], check=True)
+        print(f"[ekspresi] frame {k + 1}/{n} ({time.time() - t0:.0f} dtk)", flush=True)
+    if bagian:
+        print(f"[ekspresi] bagian {bagian} selesai, {time.time() - t0:.0f} dtk", flush=True); os._exit(0)
+    gabung(tmp, fps, out)
     print(f"[ekspresi] selesai {out}: {n} frame x {len(F)} wajah, {time.time() - t0:.0f} dtk total", flush=True)
     os._exit(0)   # hindari error MediaPipe saat penutupan
 
 
+def gabung(tmp, fps, out):
+    """Satukan frame (12/10 fps) jadi video 30 fps yang halus lewat interpolasi gerak."""
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/%04d.png",
+                    "-vf", "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=trunc(iw/2)*2:trunc(ih/2)*2",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", out], check=True)
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], a[1], float(a[2]), a[3], int(a[4]) if len(a) > 4 else 12)
+    if a[0] == "gabung":                       # ekspresi.py gabung <folder_frame> <fps> <keluaran.mp4>
+        gabung(a[1], int(a[2]), a[3])
+    else:
+        main(a[0], a[1], float(a[2]), a[3], int(a[4]) if len(a) > 4 else 12, a[5] if len(a) > 5 else None)
