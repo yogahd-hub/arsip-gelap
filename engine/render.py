@@ -16,7 +16,7 @@ import cv2
 
 W, H, FPS = 1080, 1920, 30
 LEAD, TAIL = 0.35, 1.2
-CAP_LEAD = 0.25            # detik: hasil ukur di video, teks terlambat ±0,25 dtk dari suara
+CAP_LEAD = 0.05            # detik teks muncul sebelum suara; ubah per naskah lewat "subtitle_geser" (+ lebih awal, - lebih lambat)
 F_CAP = "fonts/Anton-Regular.ttf"
 F_TITLE = "fonts/Creepster-Regular.ttf"
 F_TYPE = "fonts/SpecialElite-Regular.ttf"
@@ -551,7 +551,7 @@ def overlay(img, t, k):
         while d.textlength(sc["kw"], font=fnt) > W - 120: sz -= 6; fnt = font(F_CAP, sz)
         draw_text_center(d, sc["kw"], fnt, 640, acc + (a,), 10, (0, 0, 0, a))
     # takarir per kata
-    tv = t - LEAD + CAP_LEAD                                  # teks muncul sedikit lebih awal dari suara
+    tv = t - LEAD + float(S.get("subtitle_geser", CAP_LEAD))   # teks muncul sedikit lebih awal dari suara
     for ch in G["chunks"]:
         if ch["a"] <= tv < ch["b"]:
             sz = 96; fnt = font(F_CAP, sz)
