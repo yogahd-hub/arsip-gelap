@@ -54,7 +54,7 @@ jobs:
 
       - name: Diagnosa server model
         run: |
-          for i in $(seq 1 60); do
+          for i in $(seq 1 30); do
             st=$(curl -s -m 5 http://localhost:8081/models/drawn_humanoid_detector | grep -o '"status": *"[A-Z]*"' | head -1)
             echo "$i $st"; echo "$st" | grep -q READY && break; sleep 10
           done

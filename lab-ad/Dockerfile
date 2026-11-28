@@ -2,7 +2,7 @@
 # tapi di atas image Python 3.8 resmi (image conda asli sudah tidak bisa di-build).
 FROM python:3.8-slim-bookworm
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install --no-install-recommends -y \
-      ca-certificates curl wget git gcc g++ build-essential default-jre-headless \
+      ca-certificates curl wget git gcc g++ build-essential default-jre-headless libgl1 libglib2.0-0 \
     && rm -rf /var/lib/apt/lists/*
 RUN pip install --no-cache-dir openmim \
  && pip install --no-cache-dir torch==2.0.0+cpu torchvision==0.15.1+cpu --index-url https://download.pytorch.org/whl/cpu \
