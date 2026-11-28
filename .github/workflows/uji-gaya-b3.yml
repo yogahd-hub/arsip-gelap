@@ -39,7 +39,7 @@ jobs:
           grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
           pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
           [ -f ~/lpw/liveportrait/landmark.onnx ] || python lab-lp/unduh.py ~/lpw
-          ln -sfn ~/lpw ../LP/pretrained_weights
+          rm -rf ../LP/pretrained_weights && ln -s ~/lpw ../LP/pretrained_weights && ls ../LP/pretrained_weights/liveportrait/base_models
           [ -f ~/lpw/face_landmarker.task ] || curl -sSL -o ~/lpw/face_landmarker.task \
             https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
           echo "instalasi: $(( $(date +%s) - s )) dtk" | tee out/waktu.txt
@@ -50,6 +50,7 @@ jobs:
           PYTHONUNBUFFERED: "1"
           MP_FACE_MODEL: /home/runner/lpw/face_landmarker.task
         run: |
+          set -o pipefail
           cd ../LP
           s=$(date +%s)
           python $GITHUB_WORKSPACE/lab-lp/ekspresi.py $GITHUB_WORKSPACE/lab-lp/input/${{ matrix.gambar }}.jpg \
