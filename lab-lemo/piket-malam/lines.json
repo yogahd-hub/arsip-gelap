@@ -1,0 +1,9 @@
+[
+ {"id": "o1", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Piket malam. Jam dua belas kurang sepuluh."},
+ {"id": "o2", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor satu. Semua kelas sudah dikunci."},
+ {"id": "o3", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Nomor dua. Lampu koridor tetap menyala."},
+ {"id": "o4", "voice": "id-ID-ArdiNeural", "rate": "-14%", "text": "Nomor tiga. Jangan menjawab, kalau namamu dipanggil."},
+ {"id": "c1", "voice": "id-ID-GadisNeural", "rate": "-28%", "pitch": "-8Hz", "text": "Pak Darto."},
+ {"id": "o5", "voice": "id-ID-ArdiNeural", "rate": "-12%", "text": "Jangan dijawab."},
+ {"id": "c2", "voice": "id-ID-GadisNeural", "rate": "-22%", "pitch": "-6Hz", "text": "Pak Darto."}
+]
