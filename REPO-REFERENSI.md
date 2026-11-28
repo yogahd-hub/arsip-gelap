@@ -1,0 +1,8 @@
+# Repo GitHub yang sudah diuji (untuk proyek lain)
+
+## mromidev/claude-animated-shorts (skill `cartoon-3d-short`) — diuji 28 Nov 2026
+- Isi: skill Claude untuk video cerita vertikal 55–70 dtk, tokoh kartun 2D bergaris tinta di dunia 3D (three.js + Remotion). Lisensi kode MIT; Remotion gratis untuk perorangan / tim ≤3 orang.
+- Hasil uji di GitHub (cabang `uji-gaya-b1`, folder `lab-cas/`, hasil di `lab-out/`): tampil rapi & benar-benar 3D, tapi gaya kartun ceria (bukan horor).
+- Kecepatan di GitHub (tanpa GPU): ±16 dtk per frame → video 67 dtk ≈ 9 jam (lebih dari batas 6 jam per proses; harus dibagi ke banyak proses paralel).
+- Setiap video baru = Claude menulis ulang kode dunia/tokoh/kamera + QA berulang (boros kuota Claude, tidak bisa dari JSON).
+- Cocok untuk: proyek edukasi/sejarah/sains bergaya kartun lucu, bila render di PC dengan GPU.
