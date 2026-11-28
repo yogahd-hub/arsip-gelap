@@ -451,7 +451,7 @@ def render_scene_img(i, t, k):
             if "y" in e: e["y"] = (e["y"] * ih - y0) / bh
             if e["tipe"] in ("sosok", "lentera"): e["besar"] = e["besar"] * ih / bh
             elif e["tipe"] in ("mata", "lilin", "gagak"): e["besar"] = e["besar"] * iw / bw
-            lst.append(e)
+            lst.append({k: (float(v) if isinstance(v, (int, float, np.floating)) and not isinstance(v, bool) else v) for k, v in e.items()})
         pim = Image.fromarray(out); EL.draw(pim, lst, t, t - a, b - a); out = np.asarray(pim)
     return out.astype(np.float32), fxs, t - a
 

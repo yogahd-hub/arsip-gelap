@@ -36,6 +36,10 @@ def check(p):
             if w.lower() not in t.lower(): err.append(f"scene {i}: hl '{w}' tidak ada di text")
         if s.get("kw") and len(s["kw"]) > 18: err.append(f"scene {i}: kw > 18 huruf")
         if s.get("suara", "normal") not in ("normal", "bisik", "dalam", "gema", "radio"): err.append(f"scene {i}: suara '{s['suara']}' tidak dikenal; pilih normal/bisik/dalam/gema/radio")
+        for el in s.get("elemen", []):
+            tp = el if isinstance(el, str) else el.get("tipe")
+            if tp not in ("sosok", "mata", "gagak", "lilin", "lentera", "kilat", "bayangan", "tangan"):
+                err.append(f"scene {i}: elemen '{tp}' tidak dikenal")
         if s.get("cam") and s["cam"] not in CAM: err.append(f"scene {i}: cam '{s['cam']}' tidak dikenal; pilih {sorted(CAM)}")
         for f in s.get("fx", []):
             if f not in FX: err.append(f"scene {i}: fx '{f}' tidak dikenal; pilih {sorted(FX)}")

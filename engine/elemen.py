@@ -39,7 +39,7 @@ def norm(e):
 
 def _glow(img, cx, cy, R, paint):
     """Tambahkan pendar hanya di kotak sekitar (cx, cy) supaya cepat."""
-    W, H = img.size
+    W, H = img.size; R = float(R); cx = float(cx); cy = float(cy)
     x0, y0 = max(0, int(cx - R * 2)), max(0, int(cy - R * 2)); x1, y1 = min(W, int(cx + R * 2)), min(H, int(cy + R * 2))
     if x1 <= x0 or y1 <= y0: return
     g = Image.new("RGB", (x1 - x0, y1 - y0), (0, 0, 0)); paint(ImageDraw.Draw(g), x0, y0)
@@ -106,14 +106,14 @@ def sosok(img, e, t, lt, dur):
     lay = Image.new("L", (box[2] - box[0], box[3] - box[1]), 0)
     dd = ImageDraw.Draw(lay)
     _figure(dd, x - box[0], foot - box[1], h, t, walk, turn, 255)
-    lay = lay.filter(ImageFilter.GaussianBlur(max(1, h * 0.006)))
+    lay = lay.filter(ImageFilter.GaussianBlur(float(max(1, h * 0.006))))
     mask = lay.point(lambda v: v * alpha // 255)
     dark = Image.new("RGB", lay.size, (6, 6, 9))
     img.paste(dark, box[:2], mask)
     # bayangan tipis di tanah
     sh = Image.new("L", lay.size, 0); ds = ImageDraw.Draw(sh)
     ds.ellipse([x - box[0] - h * 0.25, foot - box[1] - h * 0.02, x - box[0] + h * 0.3, foot - box[1] + h * 0.03], fill=int(alpha * 0.5))
-    img.paste(dark, box[:2], sh.filter(ImageFilter.GaussianBlur(h * 0.02)))
+    img.paste(dark, box[:2], sh.filter(ImageFilter.GaussianBlur(float(h * 0.02))))
 
 
 # ------------------------------------------------------------------ mata

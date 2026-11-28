@@ -24,7 +24,16 @@
     "snow"
    ],
    "img": "nine abandoned backpacks half buried in deep snow on a mountain slope at night, snowstorm, lone torn tent in the distance",
-   "gerak": "snowstorm blowing across the abandoned backpacks, the torn tent fabric flapping in the wind, slow push in"
+   "gerak": "snowstorm blowing across the abandoned backpacks, the torn tent fabric flapping in the wind, slow push in",
+   "elemen": [
+    {
+     "tipe": "sosok",
+     "gerak": "muncul",
+     "x": 0.78,
+     "y": 0.7,
+     "besar": 0.16
+    }
+   ]
   },
   {
    "text": "Februari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov mendaki Pegunungan Ural.",
@@ -36,7 +45,13 @@
    "fx": [
     "snow"
    ],
-   "img": "group of young hikers in 1950s winter clothing and heavy backpacks walking in a line through a snowy pine valley at dusk, wide shot"
+   "img": "group of young hikers in 1950s winter clothing and heavy backpacks walking in a line through a snowy pine valley at dusk, wide shot",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.18
+    }
+   ]
   },
   {
    "text": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.",
@@ -47,7 +62,15 @@
    "fx": [
     "dust"
    ],
-   "img": "a lone young man in 1950s winter coat walking away along a frozen river, looking back over his shoulder at a distant group, overcast"
+   "img": "a lone young man in 1950s winter coat walking away along a frozen river, looking back over his shoulder at a distant group, overcast",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.15,
+     "arah": -1,
+     "jumlah": 4
+    }
+   ]
   },
   {
    "text": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.",
@@ -61,7 +84,15 @@
     "fog"
    ],
    "img": "a single canvas tent glowing faintly on a bare windswept mountain slope at night, huge dark mountain looming above, low clouds",
-   "suara": "bisik"
+   "suara": "bisik",
+   "elemen": [
+    {
+     "tipe": "mata",
+     "x": 0.32,
+     "y": 0.4,
+     "besar": 0.06
+    }
+   ]
   },
   {
    "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.",
@@ -77,7 +108,18 @@
    ],
    "img": "close up of a collapsed canvas tent half buried in snow, long slashes cut open from the inside, flashlight beam in darkness",
    "gerak": "the slashed tent fabric flutters violently in the wind, snow pours in through the cuts, flashlight beam trembles",
-   "klip": true
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "kilat",
+     "x": 0.6,
+     "mulai": 0.0
+    },
+    {
+     "tipe": "bayangan",
+     "mulai": 1.2
+    }
+   ]
   },
   {
    "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.",
@@ -89,7 +131,15 @@
    "fx": [
     "snow"
    ],
-   "img": "row of empty leather boots and wool coats left inside a dim snowy tent, frost on everything, cold blue light"
+   "img": "row of empty leather boots and wool coats left inside a dim snowy tent, frost on everything, cold blue light",
+   "elemen": [
+    {
+     "tipe": "lilin",
+     "x": 0.62,
+     "y": 0.82,
+     "besar": 0.06
+    }
+   ]
   },
   {
    "text": "Lima jasad ditemukan di dekat sebatang pohon cedar, sebagian hanya berpakaian dalam.",
@@ -101,7 +151,16 @@
     "ash",
     "fog"
    ],
-   "img": "a lone giant cedar tree at the edge of a dark forest at night, small dying campfire embers at its base in the snow, no people"
+   "img": "a lone giant cedar tree at the edge of a dark forest at night, small dying campfire embers at its base in the snow, no people",
+   "elemen": [
+    {
+     "tipe": "sosok",
+     "gerak": "diam",
+     "x": 0.3,
+     "y": 0.84,
+     "besar": 0.2
+    }
+   ]
   },
   {
    "text": "Empat lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.",
@@ -117,7 +176,13 @@
    "img": "deep snowy ravine with a frozen stream at the bottom, seen from above at night, search party lanterns far away on the rim",
    "suara": "dalam",
    "gerak": "lanterns of the search party slowly move along the rim of the ravine, snow falling, camera slowly tilts down into the dark ravine",
-   "klip": true
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "tangan",
+     "jumlah": 4
+    }
+   ]
   },
   {
    "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.",
@@ -130,7 +195,15 @@
     "dust"
    ],
    "img": "old Soviet case file folder with a red stamp on a wooden desk under a single desk lamp, cigarette smoke, 1959 office, dark",
-   "suara": "radio"
+   "suara": "radio",
+   "elemen": [
+    {
+     "tipe": "lentera",
+     "x": 0.75,
+     "y": 0.22,
+     "besar": 0.13
+    }
+   ]
   },
   {
    "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.",
@@ -142,7 +215,14 @@
    "fx": [
     "glitch"
    ],
-   "img": "strange orange glowing orbs hovering in the night sky above dark snowy mountains, a tiny tent far below"
+   "img": "strange orange glowing orbs hovering in the night sky above dark snowy mountains, a tiny tent far below",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.3,
+     "arah": -1
+    }
+   ]
   },
   {
    "text": "Part dua, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?",
@@ -159,7 +239,23 @@
    "img": "silhouette of a single hiker standing at the edge of a dark pine forest at night, looking into the darkness, snow falling",
    "suara": "bisik",
    "gerak": "the lone hiker slowly turns his head toward the camera, snow falling, trees swaying, ominous",
-   "klip": true
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "mata",
+     "x": 0.62,
+     "y": 0.5,
+     "besar": 0.05
+    },
+    {
+     "tipe": "sosok",
+     "gerak": "jalan",
+     "x": 0.85,
+     "y": 0.8,
+     "besar": 0.18,
+     "arah": -1
+    }
+   ]
   }
  ],
  "caption": "Februari 1959, sembilan pendaki tewas di Pegunungan Ural. Tenda robek dari dalam, sepatu tertinggal, empat jasad di jurang, dan jejak radiasi. Kasus ditutup dengan satu kalimat: kekuatan alam yang tak tertahankan. Ini Berkas 01: Celah Dyatlov.",
