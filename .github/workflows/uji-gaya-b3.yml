@@ -1,4 +1,4 @@
-name: Uji Gaya B3 (LivePortrait, tahap 1)
+name: Uji Gaya B3 (LivePortrait, tahap 2 - ekspresi otomatis)
 
 on:
   push:
@@ -7,45 +7,77 @@ on:
   workflow_dispatch:
 
 jobs:
-  uji:
+  ekspresi:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
-    permissions:
-      contents: write
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gambar: gadis_wajah,  preset: takut }
+          - { gambar: hantu_wajah,  preset: seringai }
+          - { gambar: adegan_penuh, preset: menoleh }
+          - { gambar: gadis_wajah,  preset: teriak }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v5
         with:
           python-version: "3.10"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/lpw
+          key: lp-v1
 
-      - name: Install LivePortrait (CPU)
+      - name: Install (CPU, tanpa InsightFace)
         run: |
-          mkdir -p lab-out-b3
-          s=$(date +%s)
+          s=$(date +%s); mkdir -p out
           git clone --depth 1 https://github.com/KlingTeam/LivePortrait ../LP
-          sudo apt-get update -qq || true
-          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
           pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -q -r ../LP/requirements_base.txt onnxruntime huggingface_hub requests transformers==4.38.0
-          cd ../LP && python $GITHUB_WORKSPACE/lab-lp/unduh.py
-          echo "instalasi + unduh model: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
+          grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
+          pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
+          [ -f ~/lpw/liveportrait/landmark.onnx ] || python lab-lp/unduh.py ~/lpw
+          ln -sfn ~/lpw ../LP/pretrained_weights
+          [ -f ~/lpw/face_landmarker.task ] || curl -sSL -o ~/lpw/face_landmarker.task \
+            https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          echo "instalasi: $(( $(date +%s) - s )) dtk" | tee out/waktu.txt
 
-      - name: Animasikan wajah (diagnosa 1 klip)
+      - name: Render ekspresi ${{ matrix.preset }} pada ${{ matrix.gambar }}
         env:
           OMP_NUM_THREADS: "4"
           PYTHONUNBUFFERED: "1"
+          MP_FACE_MODEL: /home/runner/lpw/face_landmarker.task
         run: |
           cd ../LP
           s=$(date +%s)
-          timeout 900 python -u inference.py -s $GITHUB_WORKSPACE/lab-lp/input/gadis_wajah.jpg -d assets/examples/driving/d0.mp4 \
-            -o $GITHUB_WORKSPACE/lab-out-b3/gadis_d0 --flag_force_cpu --no_flag_use_half_precision > $GITHUB_WORKSPACE/lab-out-b3/log_gadis_d0.txt 2>&1 \
-            || echo "gadis_d0 gagal/timeout (kode $?)" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
-          echo "gadis_d0: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b3/waktu.txt
-          tail -40 $GITHUB_WORKSPACE/lab-out-b3/log_gadis_d0.txt
+          python $GITHUB_WORKSPACE/lab-lp/ekspresi.py $GITHUB_WORKSPACE/lab-lp/input/${{ matrix.gambar }}.jpg \
+            ${{ matrix.preset }} 4 $GITHUB_WORKSPACE/out/${{ matrix.gambar }}_${{ matrix.preset }}.mp4 12 2>&1 | tee $GITHUB_WORKSPACE/out/log.txt
+          echo "${{ matrix.gambar }} ${{ matrix.preset }} (4 dtk video): $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/out/waktu.txt
 
-      - name: Simpan hasil ke cabang uji
+      - uses: actions/upload-artifact@v4
         if: always()
+        with:
+          name: hasil-${{ matrix.gambar }}-${{ matrix.preset }}
+          path: out/
+
+  simpan:
+    needs: ekspresi
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          path: unduhan
+      - name: Gabung & commit
         run: |
-          find lab-out-b3 -name "*.mp4" -size +40M -delete || true
+          mkdir -p lab-out-b3/tahap2
+          for d in unduhan/*/; do n=$(basename $d); cp $d/*.mp4 lab-out-b3/tahap2/ 2>/dev/null || true
+            cp $d/log.txt lab-out-b3/tahap2/log_$n.txt 2>/dev/null || true; cat $d/waktu.txt >> lab-out-b3/tahap2/waktu.txt 2>/dev/null || true; done
+          cat lab-out-b3/tahap2/waktu.txt || true
           git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
-          git add lab-out-b3 && git commit -m "Hasil uji Gaya B3" && git push || true
+          git add lab-out-b3 && git commit -m "Hasil uji Gaya B3 tahap 2" && git push || true
