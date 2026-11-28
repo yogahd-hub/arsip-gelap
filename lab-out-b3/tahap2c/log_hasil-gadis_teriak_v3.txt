@@ -1,0 +1,28 @@
+[08:29:01] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
+           /home/runner/lpw/liveportrait/base_models                            
+           /appearance_feature_extractor.pth done.                              
+           Load motion_extractor from                live_portrait_wrapper.py:49
+           /home/runner/lpw/liveportrait/base_models                            
+           /motion_extractor.pth done.                                          
+[08:29:02] Load warping_module from                  live_portrait_wrapper.py:52
+           /home/runner/lpw/liveportrait/base_models                            
+           /warping_module.pth done.                                            
+           Load spade_generator from                 live_portrait_wrapper.py:55
+           /home/runner/lpw/liveportrait/base_models                            
+           /spade_generator.pth done.                                           
+           Load stitching_retargeting_module from    live_portrait_wrapper.py:59
+           /home/runner/lpw/liveportrait/retargeting                            
+           _models/stitching_retargeting_module.pth                             
+           done.                                                                
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795854543.292724    3548 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795854543.298485    3552 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795854543.309027    3552 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[ekspresi] 1 wajah ditemukan (kiri->kanan), preset ['teriak']
+[ekspresi] wajah 1: lebar mata 79px, preset teriak
+[ekspresi] frame 1/40 (9 dtk)
+[ekspresi] frame 13/40 (90 dtk)
+[ekspresi] frame 25/40 (172 dtk)
+[ekspresi] frame 37/40 (254 dtk)
+[ekspresi] selesai /home/runner/work/arsip-gelap/arsip-gelap/out/gadis_teriak_v3.mp4: 40 frame x 1 wajah, 279 dtk total
