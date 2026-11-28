@@ -1,0 +1,30 @@
+[08:45:09] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
+           /home/runner/lpw/liveportrait/base_models                            
+           /appearance_feature_extractor.pth done.                              
+           Load motion_extractor from                live_portrait_wrapper.py:49
+           /home/runner/lpw/liveportrait/base_models                            
+           /motion_extractor.pth done.                                          
+[08:45:10] Load warping_module from                  live_portrait_wrapper.py:52
+           /home/runner/lpw/liveportrait/base_models                            
+           /warping_module.pth done.                                            
+           Load spade_generator from                 live_portrait_wrapper.py:55
+           /home/runner/lpw/liveportrait/base_models                            
+           /spade_generator.pth done.                                           
+           Load stitching_retargeting_module from    live_portrait_wrapper.py:59
+           /home/runner/lpw/liveportrait/retargeting                            
+           _models/stitching_retargeting_module.pth                             
+           done.                                                                
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795855511.443370    3530 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795855511.448977    3534 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795855511.459430    3535 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[ekspresi] 3 wajah ditemukan (kiri->kanan), preset ['takut', 'seringai']
+[ekspresi] wajah 1 di (191,165): lebar mata 52px, preset takut
+[ekspresi] wajah 2 di (365,601): lebar mata 39px, preset seringai
+[ekspresi] wajah 3 di (492,324): lebar mata 35px, preset seringai
+[ekspresi] frame 1/40 (24 dtk)
+[ekspresi] frame 13/40 (267 dtk)
+[ekspresi] frame 25/40 (509 dtk)
+[ekspresi] frame 37/40 (750 dtk)
+[ekspresi] selesai /home/runner/work/arsip-gelap/arsip-gelap/out/adegan_takut_seringai_v3.mp4: 40 frame x 3 wajah, 827 dtk total
