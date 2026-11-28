@@ -19,11 +19,8 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/facebookresearch/AnimatedDrawings ../AD
           mkdir -p lab-out-b2
-          # Debian 11 (bullseye) sudah pindah ke arsip: arahkan apt ke archive.debian.org
-          sed -i 's#^RUN apt-get update \&\& \\#RUN for f in /etc/apt/sources.list /etc/apt/sources.list.d/*; do [ -f "$f" ] \&\& sed -i -e "s|deb.debian.org/debian-security|archive.debian.org/debian-security|g" -e "s|deb.debian.org/debian|archive.debian.org/debian|g" -e "s|security.debian.org|archive.debian.org|g" "$f"; done; \\\n    apt-get -o Acquire::Check-Valid-Until=false update \&\& \\#' ../AD/torchserve/Dockerfile
-          sed -n 5,12p ../AD/torchserve/Dockerfile
           s=$(date +%s)
-          docker build --progress=plain -t docker_torchserve ../AD/torchserve 2>&1 | tee lab-out-b2-build.log | tail -60; test ${PIPESTATUS[0]} -eq 0
+          docker build --progress=plain -t docker_torchserve lab-ad 2>&1 | tee lab-out-b2-build.log | tail -60; test ${PIPESTATUS[0]} -eq 0
           docker run -d --name ts -p 8080:8080 -p 8081:8081 docker_torchserve
           for i in $(seq 1 90); do
             r=$(curl -s http://localhost:8081/models || true)
