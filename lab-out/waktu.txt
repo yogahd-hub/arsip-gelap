@@ -1,0 +1,5 @@
+still 150: 37 dtk
+still 600: 24 dtk
+still 1100: 24 dtk
+still 1700: 25 dtk
+klip 60 frame (2 dtk video): 991 dtk
