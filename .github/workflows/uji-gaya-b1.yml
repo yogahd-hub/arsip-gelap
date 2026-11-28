@@ -1,0 +1,42 @@
+name: Uji Gaya B1 (claude-animated-shorts)
+
+on:
+  push:
+    branches: [uji-gaya-b1]
+    paths: ["lab-cas/**", ".github/workflows/uji-gaya-b1.yml"]
+  workflow_dispatch:
+
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    defaults:
+      run:
+        working-directory: lab-cas
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          npm install --no-audit --no-fund
+          npx remotion browser ensure
+      - name: Render 4 still (cek tampilan)
+        run: |
+          mkdir -p out
+          for f in 150 600 1100 1700; do
+            s=$(date +%s)
+            npx remotion still src/index.ts BridgeShort out/still_$f.png --frame=$f --gl=swangle --log=error
+            echo "still $f: $(( $(date +%s) - s )) dtk" | tee -a out/waktu.txt
+          done
+      - name: Render klip 10 detik (cek kecepatan)
+        run: |
+          s=$(date +%s)
+          npx remotion render src/index.ts BridgeShort out/klip_10dtk.mp4 --frames=150-449 --gl=swangle --concurrency=4 --log=error
+          echo "klip 300 frame: $(( $(date +%s) - s )) dtk" | tee -a out/waktu.txt
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: uji-gaya-b1
+          path: lab-cas/out/

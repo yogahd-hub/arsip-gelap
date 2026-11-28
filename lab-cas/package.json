@@ -1,0 +1,20 @@
+{
+  "name": "lab-cas",
+  "private": true,
+  "scripts": {
+    "still": "remotion still src/index.ts BridgeShort out/still.png",
+    "render": "remotion render src/index.ts BridgeShort out/bridge.mp4"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.7.0",
+    "@react-three/postprocessing": "3.2.2",
+    "@remotion/cli": "4.0.547",
+    "@remotion/three": "4.0.547",
+    "postprocessing": "^6.37.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "remotion": "4.0.547",
+    "three": "^0.178.0"
+  },
+  "devDependencies": { "typescript": "^5.6.0", "@types/react": "^19.0.0", "@types/three": "^0.178.0" }
+}
