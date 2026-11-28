@@ -1,0 +1,198 @@
+{
+ "judul": "Tenda Robek dari Dalam",
+ "seri": "BERKAS 01 · CELAH DYATLOV",
+ "part": 1,
+ "cover_text": "Kenapa mereka kabur|dari tenda [tanpa sepatu]|di suhu [-25°C]?",
+ "cover_tag": "KISAH NYATA",
+ "voice": "id-ID-GadisNeural",
+ "musik": "../../musik/default.mp3",
+ "musik_mulai": 5,
+ "scenes": [
+  {
+   "img": "01.jpg",
+   "suara": "normal",
+   "kicker": "URAL UTARA · 1959",
+   "label": "9 PENDAKI",
+   "cam": "push",
+   "fx": [
+    "snow",
+    "fog"
+   ],
+   "hit": true,
+   "text": "Sembilan pendaki berpengalaman tewas dalam satu malam, dan penyebabnya masih diperdebatkan sampai hari ini.",
+   "sub": "9 pendaki berpengalaman tewas dalam satu malam, dan penyebabnya masih diperdebatkan sampai hari ini.",
+   "hl": [
+    "tewas",
+    "diperdebatkan"
+   ]
+  },
+  {
+   "img": "02.jpg",
+   "suara": "normal",
+   "kicker": "AKHIR JANUARI 1959",
+   "label": "ROMBONGAN DYATLOV",
+   "cam": "pan_lr",
+   "fx": [
+    "snow"
+   ],
+   "text": "Akhir Januari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov berangkat mendaki Pegunungan Ural.",
+   "sub": "Akhir Januari 1959. Rombongan Igor Dyatlov berangkat mendaki Pegunungan Ural.",
+   "hl": [
+    "Dyatlov"
+   ]
+  },
+  {
+   "img": "03.jpg",
+   "suara": "normal",
+   "kicker": "SATU-SATUNYA YANG SELAMAT",
+   "label": "YURI YUDIN",
+   "cam": "zoom_out",
+   "fx": [
+    "snow"
+   ],
+   "text": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.",
+   "sub": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.",
+   "hl": [
+    "bersepuluh",
+    "menyelamatkan"
+   ]
+  },
+  {
+   "img": "04.jpg",
+   "suara": "bisik",
+   "kicker": "LERENG KHOLAT SYAKHL",
+   "label": "GUNUNG MATI",
+   "cam": "push",
+   "fx": [
+    "fog",
+    "snow"
+   ],
+   "text": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.",
+   "sub": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.",
+   "hl": [
+    "mati"
+   ]
+  },
+  {
+   "img": "05.jpg",
+   "suara": "normal",
+   "kicker": "26 FEBRUARI 1959",
+   "label": "ROBEK DARI DALAM",
+   "cam": "push",
+   "fx": [
+    "snow",
+    "flashlight"
+   ],
+   "hit": true,
+   "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.",
+   "sub": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.",
+   "hl": [
+    "dalam"
+   ]
+  },
+  {
+   "img": "06.jpg",
+   "suara": "normal",
+   "kicker": "YANG TERTINGGAL",
+   "label": "SEPATU & JAKET",
+   "cam": "pan_down",
+   "fx": [
+    "snow"
+   ],
+   "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.",
+   "sub": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar -25 derajat.",
+   "hl": [
+    "-25"
+   ]
+  },
+  {
+   "img": "07.jpg",
+   "suara": "normal",
+   "kicker": "DI BAWAH POHON CEDAR",
+   "label": "2 JASAD",
+   "cam": "push",
+   "fx": [
+    "embers",
+    "snow"
+   ],
+   "text": "Dua jasad ditemukan di bawah pohon cedar, hanya berpakaian dalam. Tiga lainnya tergeletak di lereng, seolah mencoba kembali ke tenda.",
+   "sub": "2 jasad ditemukan di bawah pohon cedar, hanya berpakaian dalam. 3 lainnya tergeletak di lereng, seolah mencoba kembali ke tenda.",
+   "hl": [
+    "cedar",
+    "kembali"
+   ]
+  },
+  {
+   "img": "08.jpg",
+   "suara": "dalam",
+   "kicker": "MEI 1959",
+   "label": "DASAR JURANG",
+   "cam": "pan_down",
+   "fx": [
+    "fog"
+   ],
+   "text": "Empat lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.",
+   "sub": "4 lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.",
+   "hl": [
+    "Mei",
+    "tanpa"
+   ]
+  },
+  {
+   "img": "09.jpg",
+   "suara": "radio",
+   "kicker": "VERSI RESMI",
+   "label": "KEKUATAN ALAM",
+   "cam": "push",
+   "fx": [
+    "flicker",
+    "smoke"
+   ],
+   "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.",
+   "sub": "Penyidik menutup kasus dengan satu kalimat. \"Kekuatan alam yang tak tertahankan.\"",
+   "hl": [
+    "menutup"
+   ]
+  },
+  {
+   "img": "10.jpg",
+   "suara": "normal",
+   "kicker": "KEJANGGALAN",
+   "label": "JEJAK RADIASI",
+   "cam": "push",
+   "fx": [
+    "geiger",
+    "glitch"
+   ],
+   "hit": true,
+   "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.",
+   "sub": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.",
+   "hl": [
+    "radiasi",
+    "teori"
+   ]
+  },
+  {
+   "img": "11.jpg",
+   "suara": "bisik",
+   "kicker": "BERSAMBUNG",
+   "label": "PART 2",
+   "cam": "still",
+   "fx": [
+    "snow",
+    "fog"
+   ],
+   "text": "Part dua, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?",
+   "sub": "Part 2, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?",
+   "hl": [
+    "teorinya",
+    "malam"
+   ]
+  }
+ ],
+ "sumber": [
+  "TASS, 11 Jul 2020 (kesimpulan kejaksaan Rusia)",
+  "National Geographic, Has science solved Dyatlov",
+  "History.com, The Dyatlov Pass Incident"
+ ]
+}

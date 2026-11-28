@@ -125,10 +125,11 @@ jobs:
           H="$GITHUB_WORKSPACE/$FILM"; cd "$LIB"
           echo "frame: $(ls /tmp/frames | wc -l)"
           ffmpeg -loglevel error -y -framerate 24 -i /tmp/frames/f_%05d.jpg -c:v libx264 -preset veryfast -crf 12 -pix_fmt yuv420p "$H/out/video.mp4"
-          sh core/render/mux.sh "$H/out/video.mp4" "$H/out/mix.wav" "$H/out/$NAME.mp4" 24 0
+          POSTER_FRAME=632; GRAIN=0; [ -f "$H/render.env" ] && . "$H/render.env"
+          sh core/render/mux.sh "$H/out/video.mp4" "$H/out/mix.wav" "$H/out/$NAME.mp4" 24 $GRAIN
           .venv/bin/python -c "import json;E=json.load(open('$H/events.json'));json.dump([{'t0':e['t'],'t1':e['t1'],'text':e['text']} for e in E['ev'] if e['type']=='cap'],open('$H/out/cues.json','w'))"
           .venv/bin/python core/render/srt.py "$H/out/cues.json" "$H/out/subtitles_id.srt"
-          cp "$(ls /tmp/frames/f_*.jpg | sed -n '632p')" "$H/out/poster.jpg"
+          cp "/tmp/frames/f_$(printf %05d $POSTER_FRAME).jpg" "$H/out/poster.jpg"
           s=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 "$H/out/$NAME.mp4")
           [ "$s" = "1080,1920" ] || { echo "::error::ukuran $s"; exit 1; }
       - uses: actions/upload-artifact@v5
