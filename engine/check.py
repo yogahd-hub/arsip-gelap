@@ -1,7 +1,8 @@
 """Cek naskah sebelum render. Pesan error ditulis supaya bisa ditempel ke AI untuk diperbaiki."""
 import json, re, sys
 
-GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir"}
+GAYA = {"lukisan", "manhwa", "foto", "vhs", "sketsa", "noir", "kartun3d"}
+EKSPRESI = {"diam", "takut", "seringai", "menoleh", "teriak"}
 CAM = {"zoom_in", "zoom_out", "push", "pan_left", "pan_right", "pan_up", "pan_down", "drift"}
 FX = {"fog", "rain", "flicker", "glitch", "shake", "handheld", "red", "snow", "ash", "dust"}
 
@@ -40,6 +41,8 @@ def check(p):
             tp = el if isinstance(el, str) else el.get("tipe")
             if tp not in ("sosok", "mata", "gagak", "lilin", "lentera", "kilat", "bayangan", "tangan"):
                 err.append(f"scene {i}: elemen '{tp}' tidak dikenal")
+        for e in str(s.get("ekspresi", "")).split(",") if s.get("ekspresi") else []:
+            if e.strip() not in EKSPRESI: err.append(f"scene {i}: ekspresi '{e}' tidak dikenal; pilih {sorted(EKSPRESI)}")
         if s.get("cam") and s["cam"] not in CAM: err.append(f"scene {i}: cam '{s['cam']}' tidak dikenal; pilih {sorted(CAM)}")
         for f in s.get("fx", []):
             if f not in FX: err.append(f"scene {i}: fx '{f}' tidak dikenal; pilih {sorted(FX)}")

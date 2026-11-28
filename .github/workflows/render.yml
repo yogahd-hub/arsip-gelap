@@ -15,11 +15,14 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  render:
+  # 1) Pilih naskah, cek, buat gambar semua adegan, dan susun pekerjaan ekspresi wajah (Gaya B)
+  siapkan:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    timeout-minutes: 300
+    timeout-minutes: 60
+    outputs:
+      list: ${{ steps.pick.outputs.list }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+      ada: ${{ steps.plan.outputs.ada }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,15 +54,128 @@ jobs:
         if: steps.pick.outputs.list != ''
         run: python3 engine/check.py ${{ steps.pick.outputs.list }}
 
-      - name: Cache model whisper
+      - name: Buat gambar & rencana ekspresi
+        id: plan
         if: steps.pick.outputs.list != ''
+        env:
+          POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        run: |
+          pip install -q pillow numpy
+          python engine/siapkan.py ${{ steps.pick.outputs.list }}
+          mkdir -p work gambar-ai
+
+      - uses: actions/upload-artifact@v4
+        if: steps.pick.outputs.list != ''
+        with:
+          name: siapkan
+          path: |
+            work/
+            gambar-ai/
+          include-hidden-files: true
+          retention-days: 2
+
+  # 2) Ekspresi wajah LivePortrait (MIT) + MediaPipe (Apache-2.0), dibagi ke banyak mesin gratis sekaligus
+  ekspresi:
+    needs: siapkan
+    if: needs.siapkan.outputs.ada == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.siapkan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Cache paket Python + model
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.pythonLocation }}
+            ~/lpw
+          key: lp-env-v2-${{ env.pythonLocation }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: siapkan
+      - name: Install
+        run: |
+          git clone -q --depth 1 https://github.com/KlingTeam/LivePortrait ../LP
+          sudo apt-get install -y -qq libegl1 libgles2 libgl1 > /dev/null 2>&1 || { sudo apt-get update -qq; sudo apt-get install -y -qq libegl1 libgles2 libgl1 > /dev/null; }
+          if [ "${{ steps.cache.outputs.cache-hit }}" != "true" ]; then
+            pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+            grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
+            pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
+            python engine/lp_unduh.py ~/lpw
+            curl -sSL -o ~/lpw/face_landmarker.task \
+              https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          fi
+          rm -rf ../LP/pretrained_weights && ln -s ~/lpw ../LP/pretrained_weights
+      - name: Adegan ${{ matrix.scene }} (${{ matrix.preset }}) bagian ${{ matrix.bagian }}
+        env:
+          OMP_NUM_THREADS: "4"
+          MP_FACE_MODEL: /home/runner/lpw/face_landmarker.task
+        run: |
+          set -o pipefail
+          mkdir -p ek/${{ matrix.naskah }}; W=$GITHUB_WORKSPACE; cd ../LP
+          python -u $W/engine/ekspresi.py $W/${{ matrix.gambar }} "${{ matrix.preset }}" ${{ matrix.detik }} \
+            $W/ek/${{ matrix.naskah }}/$(printf %02d ${{ matrix.scene }}).mp4 10 ${{ matrix.bagian }} 2>&1 | grep -v "^W0000\|^I0000"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ek-${{ strategy.job-index }}
+          path: ek/
+          if-no-files-found: ignore
+          retention-days: 2
+
+  # 3) Gabung klip ekspresi, lalu render video seperti biasa (Gaya A untuk adegan lain)
+  render:
+    needs: [siapkan, ekspresi]
+    if: always() && needs.siapkan.result == 'success' && needs.siapkan.outputs.list != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: siapkan
+      - uses: actions/download-artifact@v4
+        if: needs.siapkan.outputs.ada == '1'
+        with:
+          pattern: ek-*
+          path: ek
+          merge-multiple: true
+      - name: Satukan klip ekspresi (10 -> 30 fps)
+        if: needs.siapkan.outputs.ada == '1'
+        run: |
+          command -v ffmpeg || { sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg > /dev/null; }
+          for d in ek/*/*.mp4.frames; do
+            [ -d "$d" ] || continue
+            n=$(ls "$d" | wc -l); last=$(ls "$d" | sort | tail -1); last=$((10#${last%.png}))
+            nama=$(basename $(dirname "$d")); sc=$(basename "$d" .mp4.frames)
+            if [ "$n" -ne $((last + 1)) ]; then echo "::warning::Ekspresi adegan $sc ($nama) tidak lengkap ($n/$((last + 1)) frame), dilewati"; continue; fi
+            mkdir -p ekspresi/$nama
+            ffmpeg -y -loglevel error -framerate 10 -i "$d/%04d.png" \
+              -vf "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=trunc(iw/2)*2:trunc(ih/2)*2" \
+              -c:v libx264 -pix_fmt yuv420p -crf 18 ekspresi/$nama/$sc.mp4
+            echo "klip ekspresi: ekspresi/$nama/$sc.mp4 ($n frame)"
+          done
+
+      - name: Cache model whisper
+        if: needs.siapkan.outputs.list != ''
         uses: actions/cache@v4
         with:
           path: ~/.cache/huggingface
           key: hf-whisper-medium-depth-v1
 
       - name: Install
-        if: steps.pick.outputs.list != ''
+        if: needs.siapkan.outputs.list != ''
         run: |
           # ffmpeg biasanya sudah ada di runner; apt hanya dipakai bila belum (gangguan repo pihak ketiga diabaikan)
           command -v ffmpeg || { sudo apt-get update -qq || true; sudo apt-get install -y -qq ffmpeg > /dev/null; }
@@ -67,7 +183,7 @@ jobs:
           pip install -q pillow numpy opencv-python-headless faster-whisper stable-ts edge-tts transformers
 
       - name: Render
-        if: steps.pick.outputs.list != ''
+        if: needs.siapkan.outputs.list != ''
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           POLLINATIONS_KEY: ${{ secrets.POLLINATIONS_KEY }}
@@ -75,7 +191,7 @@ jobs:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
         run: |
           mkdir -p done
-          for f in ${{ steps.pick.outputs.list }}; do
+          for f in ${{ needs.siapkan.outputs.list }}; do
             echo "::group::$f"
             python engine/render.py "$f"
             n=$(basename "$f" .json)
@@ -84,7 +200,7 @@ jobs:
           done
 
       - name: Cek ukuran 9:16 (1080x1920)
-        if: steps.pick.outputs.list != ''
+        if: needs.siapkan.outputs.list != ''
         run: |
           bad=0
           for f in out/*/*.mp4 out/*/cover.jpg; do
@@ -96,7 +212,7 @@ jobs:
           exit $bad
 
       - name: Upload hasil (Artifacts, 30 hari)
-        if: steps.pick.outputs.list != ''
+        if: needs.siapkan.outputs.list != ''
         uses: actions/upload-artifact@v5
         with:
           name: video-${{ github.run_number }}
@@ -106,7 +222,7 @@ jobs:
           retention-days: 30
 
       - name: Simpan permanen di Releases
-        if: steps.pick.outputs.list != '' && github.event.repository.visibility == 'public'
+        if: needs.siapkan.outputs.list != '' && github.event.repository.visibility == 'public'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -121,14 +237,15 @@ jobs:
           done
           gh release create "video-${{ github.run_number }}" rel/* \
             --title "Video render #${{ github.run_number }}" \
-            --notes "Naskah: ${{ steps.pick.outputs.list }}" || echo "::warning::Gagal membuat Release; video tetap ada di Artifacts."
+            --notes "Naskah: ${{ needs.siapkan.outputs.list }}" || echo "::warning::Gagal membuat Release; video tetap ada di Artifacts."
 
       - name: Tandai selesai
-        if: steps.pick.outputs.list != ''
+        if: needs.siapkan.outputs.list != ''
         run: |
           git config user.name "render-bot"
           git config user.email "render-bot@users.noreply.github.com"
           git add done/
           [ -d gambar-ai ] && git add gambar-ai/ || true
-          git commit -m "Selesai render: ${{ steps.pick.outputs.list }}" || exit 0
+          [ -d ekspresi ] && git add ekspresi/ || true
+          git commit -m "Selesai render: ${{ needs.siapkan.outputs.list }}" || exit 0
           git pull --rebase -q && git push -q

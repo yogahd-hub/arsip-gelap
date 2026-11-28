@@ -1,0 +1,280 @@
+{
+ "no": 1,
+ "series": "Berkas 01 · Celah Dyatlov",
+ "part": 1,
+ "title": "Tenda|Robek dari Dalam",
+ "hook": "Sembilan pendaki, satu malam",
+ "cover_text": "Kenapa mereka kabur|dari tenda [tanpa sepatu]|di suhu [-25°C]?",
+ "cover_tag": "KISAH NYATA",
+ "gaya": "kartun3d",
+ "latar": "snowy Ural mountains, 1959",
+ "cover_scene": 10,
+ "voice": "Kore",
+ "scenes": [
+  {
+   "text": "Sembilan pendaki berpengalaman tewas dalam satu malam, dan penyebabnya masih diperdebatkan sampai hari ini.",
+   "hl": [
+    "tewas"
+   ],
+   "kw": "SEMBILAN PENDAKI",
+   "hit": true,
+   "cam": "push",
+   "fx": [
+    "fog",
+    "snow"
+   ],
+   "img": "extreme close-up portrait of a cute young female hiker with big expressive eyes, short brown hair, knitted red hat and 1950s red winter coat, facing the camera, terrified expression, snowstorm at night behind her, dark tent silhouette",
+   "gerak": "snowstorm blowing across the abandoned backpacks, the torn tent fabric flapping in the wind, slow push in",
+   "elemen": [
+    {
+     "tipe": "sosok",
+     "gerak": "muncul",
+     "x": 0.78,
+     "y": 0.7,
+     "besar": 0.16
+    }
+   ],
+   "ekspresi": "teriak"
+  },
+  {
+   "text": "Februari sembilan belas lima puluh sembilan. Rombongan Igor Dyatlov mendaki Pegunungan Ural.",
+   "hl": [
+    "Dyatlov"
+   ],
+   "kw": "URAL, 1959",
+   "cam": "pan_up",
+   "fx": [
+    "snow"
+   ],
+   "img": "a line of cute cartoon hikers in 1950s winter clothing with heavy backpacks walking through a snowy pine valley at dusk, wide shot",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.18
+    }
+   ]
+  },
+  {
+   "text": "Awalnya mereka bersepuluh. Yuri Yudin jatuh sakit dan pulang lebih dulu. Itu menyelamatkan nyawanya.",
+   "hl": [
+    "bersepuluh"
+   ],
+   "cam": "pan_left",
+   "fx": [
+    "dust"
+   ],
+   "img": "medium close-up of a cute young man with big expressive eyes in a 1950s brown winter coat and fur hat, face clearly visible facing the camera, standing by a frozen river, his friends small in the distance behind him, overcast",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.15,
+     "arah": -1,
+     "jumlah": 4
+    }
+   ],
+   "ekspresi": "menoleh"
+  },
+  {
+   "text": "Mereka berkemah di lereng Kholat Syakhl, yang sering diartikan gunung mati.",
+   "hl": [
+    "gunung",
+    "mati"
+   ],
+   "kw": "GUNUNG MATI",
+   "cam": "zoom_out",
+   "fx": [
+    "fog"
+   ],
+   "img": "a single canvas tent glowing faintly on a bare windswept mountain slope at night, huge dark mountain looming above, full moon, low clouds",
+   "suara": "bisik",
+   "elemen": [
+    {
+     "tipe": "mata",
+     "x": 0.32,
+     "y": 0.4,
+     "besar": 0.06
+    }
+   ]
+  },
+  {
+   "text": "Mereka tak pernah kembali. Tim pencari menemukan tendanya robek dari dalam.",
+   "hl": [
+    "dari",
+    "dalam"
+   ],
+   "hit": true,
+   "cam": "zoom_in",
+   "fx": [
+    "flicker",
+    "snow"
+   ],
+   "img": "close-up portrait of a cute young female hiker with big expressive eyes, short brown hair, knitted red hat and 1950s red winter coat inside a dark canvas tent, face lit by a flashlight from below, facing the camera, scared, long slashes in the tent wall behind her",
+   "gerak": "the slashed tent fabric flutters violently in the wind, snow pours in through the cuts, flashlight beam trembles",
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "kilat",
+     "x": 0.6,
+     "mulai": 0.0
+    },
+    {
+     "tipe": "bayangan",
+     "mulai": 1.2
+    }
+   ],
+   "ekspresi": "takut"
+  },
+  {
+   "text": "Sepatu dan jaket tertinggal. Mereka lari keluar ke suhu sekitar minus dua puluh lima derajat.",
+   "hl": [
+    "Sepatu"
+   ],
+   "kw": "-25°C",
+   "cam": "pan_down",
+   "fx": [
+    "snow"
+   ],
+   "img": "row of empty leather boots and wool coats left inside a dim snowy tent, frost on everything, cold blue light",
+   "elemen": [
+    {
+     "tipe": "lilin",
+     "x": 0.62,
+     "y": 0.82,
+     "besar": 0.06
+    }
+   ]
+  },
+  {
+   "text": "Lima jasad ditemukan di dekat sebatang pohon cedar, sebagian hanya berpakaian dalam.",
+   "hl": [
+    "cedar"
+   ],
+   "cam": "drift",
+   "fx": [
+    "ash",
+    "fog"
+   ],
+   "img": "a lone giant cedar tree at the edge of a dark forest at night, small dying campfire embers at its base in the snow, no people",
+   "elemen": [
+    {
+     "tipe": "sosok",
+     "gerak": "diam",
+     "x": 0.3,
+     "y": 0.84,
+     "besar": 0.2
+    }
+   ]
+  },
+  {
+   "text": "Empat lainnya baru ditemukan bulan Mei di dasar jurang, dengan patah tulang parah tapi hampir tanpa luka luar.",
+   "hl": [
+    "jurang"
+   ],
+   "hit": true,
+   "cam": "push",
+   "fx": [
+    "glitch",
+    "red"
+   ],
+   "img": "deep snowy ravine with a frozen stream at the bottom, seen from above at night, search party lanterns far away on the rim",
+   "suara": "dalam",
+   "gerak": "lanterns of the search party slowly move along the rim of the ravine, snow falling, camera slowly tilts down into the dark ravine",
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "tangan",
+     "jumlah": 4
+    }
+   ]
+  },
+  {
+   "text": "Penyidik menutup kasus dengan satu kalimat. Kekuatan alam yang tak tertahankan.",
+   "hl": [
+    "kekuatan",
+    "alam"
+   ],
+   "cam": "zoom_in",
+   "fx": [
+    "dust"
+   ],
+   "img": "old Soviet case file folder with a red stamp on a wooden desk under a single desk lamp, cigarette smoke, dark office",
+   "suara": "radio",
+   "elemen": [
+    {
+     "tipe": "lentera",
+     "x": 0.75,
+     "y": 0.22,
+     "besar": 0.13
+    }
+   ]
+  },
+  {
+   "text": "Tapi jejak radiasi ditemukan di pakaian mereka, dan sejak itu teori terus bermunculan.",
+   "hl": [
+    "radiasi"
+   ],
+   "kw": "RADIASI",
+   "cam": "drift",
+   "fx": [
+    "glitch"
+   ],
+   "img": "strange orange glowing orbs hovering in the night sky above dark snowy mountains, a tiny tent far below",
+   "elemen": [
+    {
+     "tipe": "gagak",
+     "y": 0.3,
+     "arah": -1
+    }
+   ]
+  },
+  {
+   "text": "Part dua, kita bongkar teorinya satu per satu. Menurutmu apa yang terjadi malam itu?",
+   "hl": [
+    "Part",
+    "dua"
+   ],
+   "kw": "PART 2",
+   "cam": "push",
+   "fx": [
+    "fog",
+    "snow"
+   ],
+   "img": "a cute young female hiker with big expressive eyes, short brown hair, knitted red hat and 1950s red winter coat standing in the foreground on the left, upper body, face clearly visible facing the camera, worried; behind her on the right a tall pale ghost woman with long messy black hair and glowing green eyes smiling creepily, face clearly visible, dark snowy pine forest at night, full moon",
+   "suara": "bisik",
+   "gerak": "the lone hiker slowly turns his head toward the camera, snow falling, trees swaying, ominous",
+   "klip": true,
+   "elemen": [
+    {
+     "tipe": "mata",
+     "x": 0.62,
+     "y": 0.5,
+     "besar": 0.05
+    },
+    {
+     "tipe": "sosok",
+     "gerak": "jalan",
+     "x": 0.85,
+     "y": 0.8,
+     "besar": 0.18,
+     "arah": -1
+    }
+   ],
+   "ekspresi": "menoleh,seringai"
+  }
+ ],
+ "caption": "Februari 1959, sembilan pendaki tewas di Pegunungan Ural. Tenda robek dari dalam, sepatu tertinggal, empat jasad di jurang, dan jejak radiasi. Kasus ditutup dengan satu kalimat: kekuatan alam yang tak tertahankan. Ini Berkas 01: Celah Dyatlov.",
+ "cta": "Menurutmu, apa yang terjadi malam itu?",
+ "sumber": [
+  "Arsip penyidikan Kejaksaan Sverdlovsk (1959) via Dyatlov Foundation",
+  "Kejaksaan Rusia (2020) — kesimpulan longsoran salju",
+  "Gaume & Puzrin (2021), Communications Earth & Environment"
+ ],
+ "hashtags": [
+  "#arsipgelap",
+  "#misteri",
+  "#dyatlovpass",
+  "#kisahnyata",
+  "#horor",
+  "#konspirasi"
+ ]
+}

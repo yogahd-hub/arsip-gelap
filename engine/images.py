@@ -26,6 +26,8 @@ STYLES = {
     "vhs":     "VHS camcorder still frame, 1990s, low light, noisy, washed colors, scan lines, realistic, unsettling",
     "sketsa":  "old charcoal sketch on aged paper, cross hatching, sepia, occult manuscript style, mysterious",
     "noir":    "black and white film noir still, high contrast, hard shadows, rain, cinematic, mysterious",
+    "kartun3d": "3D animated horror movie still, stylized Pixar-like characters with big expressive eyes and soft skin, "
+                "cinematic moonlit blue lighting, volumetric fog, spooky atmosphere, octane render, highly detailed",
 }
 SAFE = "no text, no watermark, no gore, no blood, vertical composition"
 
@@ -46,7 +48,8 @@ def _manual(name, i):
         for p in (f"gambar/{name}/{i + 1}.{ext}", f"gambar/{name}/{i + 1:02d}.{ext}"):
             if os.path.exists(p):
                 return p
-    return None
+    p = f"ekspresi/{name}/{i + 1:02d}.mp4"            # klip ekspresi wajah (Gaya B, dibuat otomatis oleh LivePortrait)
+    return p if os.path.exists(p) else None
 
 
 def _cloudflare(prompt, seed):
@@ -104,7 +107,7 @@ def get_images(S, name, work):
         out = f"{work}/img/{i + 1:02d}.jpg"
         man = _manual(name, i)
         if man and man.rsplit(".", 1)[1] in ("mp4", "mov", "webm"):
-            print(f"[gambar] scene {i + 1}: pakai klip video sendiri {man}", flush=True)
+            print(f"[gambar] scene {i + 1}: pakai klip video {man}", flush=True)
             paths.append(man); continue
         if man:
             Image.open(man).convert("RGB").save(out, quality=94)
