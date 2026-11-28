@@ -1,0 +1,55 @@
+[06:41:13] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
+           /home/runner/work/arsip-gelap/LP/pretrain                            
+           ed_weights/liveportrait/base_models/appea                            
+           rance_feature_extractor.pth done.                                    
+           Load motion_extractor from                live_portrait_wrapper.py:49
+           /home/runner/work/arsip-gelap/LP/pretrain                            
+           ed_weights/liveportrait/base_models/motio                            
+           n_extractor.pth done.                                                
+           Load warping_module from                  live_portrait_wrapper.py:52
+           /home/runner/work/arsip-gelap/LP/pretrain                            
+           ed_weights/liveportrait/base_models/warpi                            
+           ng_module.pth done.                                                  
+[06:41:14] Load spade_generator from                 live_portrait_wrapper.py:55
+           /home/runner/work/arsip-gelap/LP/pretrain                            
+           ed_weights/liveportrait/base_models/spade                            
+           _generator.pth done.                                                 
+           Load stitching_retargeting_module from    live_portrait_wrapper.py:59
+           /home/runner/work/arsip-gelap/LP/pretrain                            
+           ed_weights/liveportrait/retargeting_model                            
+           s/stitching_retargeting_module.pth done.                             
+/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/onnxruntime/capi/onnxruntime_inference_collection.py:123: UserWarning: Specified provider 'CUDAExecutionProvider' is not in available provider names.Available providers: 'AzureExecutionProvider, CPUExecutionProvider'
+  warnings.warn(
+           FaceAnalysisDIY warmup time: 0.122s           face_analysis_diy.py:79
+           LandmarkRunner warmup time: 0.063s        human_landmark_runner.py:95
+           Load source image from                   live_portrait_pipeline.py:90
+           /home/runner/work/arsip-gelap/arsip-gela                             
+           p/lab-lp/input/gadis_wajah.jpg                                       
+           Load driving video from:                live_portrait_pipeline.py:133
+           assets/examples/driving/d0.mp4, FPS is                               
+           25                                                                   
+           Start making driving motion template... live_portrait_pipeline.py:144
+Making motion templates... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:07
+[06:41:27] Dump motion template to                 live_portrait_pipeline.py:172
+           assets/examples/driving/d0.pkl                                       
+           Prepared pasteback mask done.           live_portrait_pipeline.py:183
+[06:41:28] The animated video consists of 78       live_portrait_pipeline.py:270
+           frames.                                                              
+🚀Animating... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:09:04
+Concatenating result... ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 100% 0:00:00
+
+
+[06:50:34] Animated template:                      live_portrait_pipeline.py:503
+           assets/examples/driving/d0.pkl, you can                              
+           specify `-d` argument with this                                      
+           template path next time to avoid                                     
+           cropping video, motion making and                                    
+           protecting privacy.                                                  
+           Animated video:                         live_portrait_pipeline.py:504
+           /home/runner/work/arsip-gelap/arsip-gel                              
+           ap/lab-out-b3/gadis_d0/gadis_wajah--d0.                              
+           mp4                                                                  
+           Animated video with concat:             live_portrait_pipeline.py:505
+           /home/runner/work/arsip-gelap/arsip-gel                              
+           ap/lab-out-b3/gadis_d0/gadis_wajah--d0_                              
+           concat.mp4                                                           

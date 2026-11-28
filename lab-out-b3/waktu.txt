@@ -3,3 +3,5 @@ gadis_d0 (gadis_wajah.jpg + d0.mp4): 2 dtk
 hantu_d0 (hantu_wajah.jpg + d0.mp4): 1 dtk
 adegan_d0 (adegan_penuh.jpg + d0.mp4): 1 dtk
 gadis_d3 (gadis_wajah.jpg + d3.mp4): 1 dtk
+instalasi + unduh model: 94 dtk
+gadis_d0: 564 dtk
