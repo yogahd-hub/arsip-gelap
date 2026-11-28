@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/home/runner/work/arsip-gelap/arsip-gelap/lab-lp/ekspresi.py", line 155, in <module>
+    main(a[0], a[1], float(a[2]), a[3], int(a[4]) if len(a) > 4 else 12)
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/runner/work/arsip-gelap/arsip-gelap/lab-lp/ekspresi.py", line 110, in main
+    lp = LivePortraitWrapper(inference_cfg=inf)
+  File "/home/runner/work/arsip-gelap/LP/src/live_portrait_wrapper.py", line 45, in __init__
+    self.appearance_feature_extractor = load_model(inference_cfg.checkpoint_F, model_config, self.device, 'appearance_feature_extractor')
+  File "/home/runner/work/arsip-gelap/LP/src/utils/helper.py", line 170, in load_model
+    model.load_state_dict(torch.load(ckpt_path, map_location=lambda storage, loc: storage))
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/torch/serialization.py", line 1565, in load
+    with _open_file_like(f, "rb") as opened_file:
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/torch/serialization.py", line 795, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/opt/hostedtoolcache/Python/3.10.22/x64/lib/python3.10/site-packages/torch/serialization.py", line 776, in __init__
+    super().__init__(open(name, mode))  # noqa: SIM115
+FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/arsip-gelap/LP/src/config/../../pretrained_weights/liveportrait/base_models/appearance_feature_extractor.pth'
