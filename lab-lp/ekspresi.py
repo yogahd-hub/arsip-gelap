@@ -2,7 +2,7 @@
 
 Pakai (dari folder LivePortrait):
   python ekspresi.py <gambar> <preset> <detik> <keluaran.mp4> [fps_hitung=12]
-Preset: diam, takut, seringai, menoleh, teriak
+Preset: diam, takut, seringai, menoleh, teriak. Beberapa wajah: "takut,seringai" (urut kiri->kanan)
 """
 import math, os, subprocess, sys, time
 import cv2
@@ -23,25 +23,45 @@ MP_MODEL = os.environ.get("MP_FACE_MODEL", "face_landmarker.task")
 
 
 # ---------------------------------------------------------------- deteksi wajah (MediaPipe)
-def lima_titik(img_rgb):
-    """5 titik ala InsightFace: mata kiri-gambar, mata kanan-gambar, hidung, sudut bibir kiri, kanan."""
+def _pt5(L, w, h, x0=0.0, y0=0.0, k=1.0):
+    P = np.array([[p.x * w, p.y * h] for p in L], np.float32) / k + [x0, y0]
+    le = (P[33] + P[133]) / 2; re = (P[362] + P[263]) / 2
+    return np.stack([le, re, P[1], P[61], P[291]]).astype(np.float32)
+
+
+def semua_wajah(img_rgb):
+    """Cari semua wajah, termasuk yang kecil di adegan penuh: gambar utuh dulu, lalu potongan bertumpuk yang diperbesar."""
     import mediapipe as mp
     from mediapipe.tasks import python as mpt
     from mediapipe.tasks.python import vision
     opt = vision.FaceLandmarkerOptions(base_options=mpt.BaseOptions(model_asset_path=MP_MODEL), num_faces=4,
                                        min_face_detection_confidence=0.2, min_face_presence_confidence=0.2)
     det = vision.FaceLandmarker.create_from_options(opt)
-    h, w = img_rgb.shape[:2]
-    for s in (1.0, 2.0):                                         # coba juga versi diperbesar untuk wajah kecil
-        im = cv2.resize(img_rgb, (int(w * s), int(h * s))) if s != 1 else img_rgb
-        res = det.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(im)))
-        if res.face_landmarks:
-            # pilih wajah terbesar
-            best = max(res.face_landmarks, key=lambda L: (max(p.x for p in L) - min(p.x for p in L)))
-            P = np.array([[p.x * w, p.y * h] for p in best], np.float32)
-            le = (P[33] + P[133]) / 2; re = (P[362] + P[263]) / 2
-            return np.stack([le, re, P[1], P[61], P[291]]).astype(np.float32)
-    return None
+    H, W = img_rgb.shape[:2]
+    jendela = [(0, 0, W, H)]
+    for frac in (0.6, 0.4):
+        s = int(min(W, H) * frac) if frac < 1 else min(W, H)
+        s = max(s, int(max(W, H) * frac * 0.7))
+        s = min(s, W, H); st = max(1, s // 2)
+        for y in list(range(0, H - s + 1, st)) + [H - s]:
+            for x in list(range(0, W - s + 1, st)) + [W - s]:
+                jendela.append((x, y, s, s))
+    hasil = []
+    for (x, y, w, h) in jendela:
+        crop = np.ascontiguousarray(img_rgb[y:y + h, x:x + w])
+        k = 768 / max(w, h)
+        if k > 1: crop = cv2.resize(crop, (int(w * k), int(h * k)), interpolation=cv2.INTER_CUBIC)
+        else: k = 1.0
+        res = det.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=crop))
+        for L in res.face_landmarks or []:
+            pt = _pt5(L, crop.shape[1], crop.shape[0], x, y, k)
+            jarak = np.linalg.norm(pt[0] - pt[1])
+            if jarak < 8: continue
+            c = pt[:2].mean(0)
+            if all(np.linalg.norm(c - q[:2].mean(0)) > 0.8 * jarak for q in hasil):
+                hasil.append(pt)
+    hasil.sort(key=lambda q: q[:, 0].mean())                      # urut kiri -> kanan
+    return hasil
 
 
 # ---------------------------------------------------------------- pengubah ekspresi (dari gradio_pipeline LivePortrait)
@@ -65,7 +85,7 @@ def eyebrow(d, v):
     return d
 
 
-def aaa(d, v):  # mulut terbuka "aaa"
+def aaa(d, v):  # mulut terbuka "aaa" (rentang LivePortrait -90..120)
     d[0, 20, 2] += v * -0.001; d[0, 20, 1] += v * -0.001; d[0, 14, 1] += v * -0.001
     return d
 
@@ -86,7 +106,7 @@ def preset(nama, t, D):
     if nama == "takut":
         p["alis"] = 14 * r; p["mata"] *= 1.0 + 0.18 * r
         p["ex"] = 14 * math.tanh(3 * math.sin(2 * math.pi * t / 1.8))        # melirik kiri-kanan gelisah
-        p["mulut"] = 7 * r + 1.5 * math.sin(7 * t) * r
+        p["mulut"] = 22 * r + 6 * math.sin(7 * t) * r
         p["roll"] += 1.0 * math.sin(13 * t) * r; p["yaw"] += 6 * r
     elif nama == "seringai":
         p["senyum"] = 1.1 * r; p["alis"] = -14 * r; p["mata"] = min(p["mata"], 1 - 0.25 * r)
@@ -94,16 +114,16 @@ def preset(nama, t, D):
     elif nama == "menoleh":
         lead = ease(t / max(D * 0.25, 0.1)); turn = ease((t - D * 0.15) / max(D * 0.55, 0.1))
         p["ex"] = -22 * lead * (1 - 0.6 * turn); p["yaw"] += -20 * turn; p["alis"] = 9 * turn
-        p["mulut"] = 3 * turn
+        p["mulut"] = 15 * turn
     elif nama == "teriak":
-        p["mulut"] = 16 * r; p["alis"] = 18 * r; p["mata"] *= 1 + 0.25 * r
+        p["mulut"] = 85 * r + 10 * math.sin(9 * t) * r; p["alis"] = 22 * r; p["mata"] *= 1 + 0.25 * r
         p["pitch"] += 7 * r; p["roll"] += 1.5 * math.sin(17 * t) * r
     return p
 
 
 # ---------------------------------------------------------------- utama
 @torch.no_grad()
-def main(src, nama, detik, out, fps=12):
+def main(src, presets, detik, out, fps=12):
     t0 = time.time()
     inf = InferenceConfig(flag_force_cpu=True, flag_use_half_precision=False)
     ccfg = CropConfig()
@@ -111,43 +131,49 @@ def main(src, nama, detik, out, fps=12):
     lmr = LandmarkRunner(ckpt_path=ccfg.landmark_ckpt_path, onnx_provider="cpu", device_id=0)
 
     img = cv2.cvtColor(cv2.imread(src), cv2.COLOR_BGR2RGB)
-    pts = lima_titik(img)
-    if pts is None:
+    wajah = semua_wajah(img)
+    if not wajah:
         raise SystemExit("Wajah tidak terdeteksi oleh MediaPipe")
-    crop = crop_image(img, pts, dsize=ccfg.dsize, scale=ccfg.scale, vx_ratio=ccfg.vx_ratio, vy_ratio=ccfg.vy_ratio, flag_do_rot=ccfg.flag_do_rot)
-    lmk = lmr.run(img, pts)                                         # 203 titik (model landmark LivePortrait)
-    crop256 = cv2.resize(crop["img_crop"], (256, 256), interpolation=cv2.INTER_AREA)
-    I_s = lp.prepare_source(crop256)
-    info = lp.get_kp_info(I_s); f_s = lp.extract_feature_3d(I_s); x_s = lp.transform_keypoint(info)
-    R_s = get_rotation_matrix(info["pitch"], info["yaw"], info["roll"])
-    mask = prepare_paste_back(inf.mask_crop, crop["M_c2o"], dsize=(img.shape[1], img.shape[0]))
-    eye0 = float(calc_eye_close_ratio(lmk[None]).mean()); lip0 = float(calc_lip_close_ratio(lmk[None])[0][0])
-    print(f"[ekspresi] wajah ok, mata={eye0:.2f} bibir={lip0:.2f}, siap {time.time() - t0:.0f} dtk", flush=True)
+    daftar = presets.split(",")
+    print(f"[ekspresi] {len(wajah)} wajah ditemukan (kiri->kanan), preset {daftar}", flush=True)
+    F = []
+    for i, pts in enumerate(wajah):
+        crop = crop_image(img, pts, dsize=ccfg.dsize, scale=ccfg.scale, vx_ratio=ccfg.vx_ratio, vy_ratio=ccfg.vy_ratio, flag_do_rot=ccfg.flag_do_rot)
+        lmk = lmr.run(img, pts)
+        I_s = lp.prepare_source(cv2.resize(crop["img_crop"], (256, 256), interpolation=cv2.INTER_AREA))
+        info = lp.get_kp_info(I_s)
+        F.append(dict(crop=crop, lmk=lmk, info=info, f_s=lp.extract_feature_3d(I_s), x_s=lp.transform_keypoint(info),
+                      R_s=get_rotation_matrix(info["pitch"], info["yaw"], info["roll"]),
+                      mask=prepare_paste_back(inf.mask_crop, crop["M_c2o"], dsize=(img.shape[1], img.shape[0])),
+                      eye0=float(calc_eye_close_ratio(lmk[None]).mean()), preset=daftar[min(i, len(daftar) - 1)],
+                      off=0.37 * i))
+        print(f"[ekspresi] wajah {i + 1}: lebar mata {np.linalg.norm(pts[0] - pts[1]):.0f}px, preset {F[-1]['preset']}", flush=True)
 
     n = max(2, int(round(detik * fps)))
     tmp = out + ".frames"; os.makedirs(tmp, exist_ok=True)
     for k in range(n):
-        t = k / fps; p = preset(nama, t, detik)
-        R_d = get_rotation_matrix(info["pitch"] + p["pitch"], info["yaw"] + p["yaw"], info["roll"] + p["roll"])
-        R_new = (R_d @ R_s.permute(0, 2, 1)) @ R_s
-        d = info["exp"].clone()
-        d = eyeball(d, p["ex"], p["ey"])
-        if p["senyum"]: d = smile(d, p["senyum"])
-        if p["alis"]: d = eyebrow(d, p["alis"])
-        if p["mulut"]: d = aaa(d, p["mulut"])
-        x_d = info["scale"] * (info["kp"] @ R_new + d) + info["t"]
-        er = lp.calc_combined_eye_ratio([[eye0 * p["mata"]]], lmk)
-        x_d = x_d + lp.retarget_eye(x_s, er)
-        x_d = lp.stitching(x_s, x_d)
-        o = lp.parse_output(lp.warp_decode(f_s, x_s, x_d)["out"])[0]
-        full = paste_back(o, crop["M_c2o"], img, mask)
+        t = k / fps; full = img
+        for f in F:
+            info = f["info"]; p = preset(f["preset"], t + f["off"], detik)
+            R_d = get_rotation_matrix(info["pitch"] + p["pitch"], info["yaw"] + p["yaw"], info["roll"] + p["roll"])
+            R_new = (R_d @ f["R_s"].permute(0, 2, 1)) @ f["R_s"]
+            d = info["exp"].clone()
+            d = eyeball(d, p["ex"], p["ey"])
+            if p["senyum"]: d = smile(d, p["senyum"])
+            if p["alis"]: d = eyebrow(d, p["alis"])
+            if p["mulut"]: d = aaa(d, p["mulut"])
+            x_d = info["scale"] * (info["kp"] @ R_new + d) + info["t"]
+            x_d = x_d + lp.retarget_eye(f["x_s"], lp.calc_combined_eye_ratio([[f["eye0"] * p["mata"]]], f["lmk"]))
+            x_d = lp.stitching(f["x_s"], x_d)
+            o = lp.parse_output(lp.warp_decode(f["f_s"], f["x_s"], x_d)["out"])[0]
+            full = paste_back(o, f["crop"]["M_c2o"], full, f["mask"])
         cv2.imwrite(f"{tmp}/{k:04d}.png", cv2.cvtColor(full, cv2.COLOR_RGB2BGR))
         if k % 12 == 0: print(f"[ekspresi] frame {k + 1}/{n} ({time.time() - t0:.0f} dtk)", flush=True)
-    # perhalus 12 fps -> 30 fps dengan interpolasi gerak
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", f"{tmp}/%04d.png",
                     "-vf", "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=trunc(iw/2)*2:trunc(ih/2)*2",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", out], check=True)
-    print(f"[ekspresi] selesai {out}: {n} frame dihitung, {time.time() - t0:.0f} dtk total", flush=True)
+    print(f"[ekspresi] selesai {out}: {n} frame x {len(F)} wajah, {time.time() - t0:.0f} dtk total", flush=True)
+    os._exit(0)   # hindari error MediaPipe saat penutupan
 
 
 if __name__ == "__main__":
