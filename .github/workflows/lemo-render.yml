@@ -5,7 +5,7 @@ name: Uji Lemo-Opuscar (render film kode, paralel)
 on:
   push:
     branches: [uji-gaya-b4]
-    paths: ["lab-lemo/*/**", "!lab-lemo/tools/**", "!lab-lemo/README.md"]
+    paths: ["lab-lemo/*/**", "!lab-lemo/tools/**", "!lab-lemo/storyboard/**", "!lab-lemo/README.md"]
   workflow_dispatch:
     inputs:
       film:
