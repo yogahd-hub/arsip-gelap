@@ -1,8 +1,8 @@
 # Daftar gaya video Arsip Gelap
 
-Tiap gaya disimpan sebagai *tag* Git, jadi bisa dipakai lagi kapan pun walau mesin terus berkembang.
+Tiap gaya disimpan sebagai *branch* Git dengan nama gayanya, jadi bisa dipakai lagi kapan pun walau mesin terus berkembang.
 
-## Gaya A: Lukisan Hidup  (tag `gaya-a-lukisan-hidup`)
+## Gaya A: Lukisan Hidup  (branch `gaya-a-lukisan-hidup`)
 - **Gambar:** lukisan AI gelap per scene (Cloudflare FLUX, cadangan Pollinations), gaya `lukisan`/`manhwa`/`foto`/`vhs`/`sketsa`/`noir`.
 - **Gerak:** kamera (zoom, geser, miring, napas zoom, potongan close-up), efek 3D kedalaman, angin, kabut berlapis, cahaya berdenyut, partikel salju/abu/debu.
 - **Elemen bergerak (kode):** sosok berkerudung (diam/jalan/muncul/mendekat), mata merah, gagak, lilin, lentera, petir, bayangan, tangan.
