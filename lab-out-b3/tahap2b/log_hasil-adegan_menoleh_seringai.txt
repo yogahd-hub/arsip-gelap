@@ -1,0 +1,30 @@
+[08:06:54] Load appearance_feature_extractor from    live_portrait_wrapper.py:46
+           /home/runner/lpw/liveportrait/base_models                            
+           /appearance_feature_extractor.pth done.                              
+           Load motion_extractor from                live_portrait_wrapper.py:49
+           /home/runner/lpw/liveportrait/base_models                            
+           /motion_extractor.pth done.                                          
+           Load warping_module from                  live_portrait_wrapper.py:52
+           /home/runner/lpw/liveportrait/base_models                            
+           /warping_module.pth done.                                            
+[08:06:55] Load spade_generator from                 live_portrait_wrapper.py:55
+           /home/runner/lpw/liveportrait/base_models                            
+           /spade_generator.pth done.                                           
+           Load stitching_retargeting_module from    live_portrait_wrapper.py:59
+           /home/runner/lpw/liveportrait/retargeting                            
+           _models/stitching_retargeting_module.pth                             
+           done.                                                                
+WARNING: Logging before InitGoogle() is written to STDERR
+W0000 00:00:1795853216.463465    3762 face_landmarker_graph.cc:181] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+W0000 00:00:1795853216.498645    3766 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795853216.510812    3766 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[ekspresi] 3 wajah ditemukan (kiri->kanan), preset ['menoleh', 'seringai']
+[ekspresi] wajah 1: lebar mata 54px, preset menoleh
+[ekspresi] wajah 2: lebar mata 39px, preset seringai
+[ekspresi] wajah 3: lebar mata 35px, preset seringai
+[ekspresi] frame 1/48 (29 dtk)
+[ekspresi] frame 13/48 (325 dtk)
+[ekspresi] frame 25/48 (619 dtk)
+[ekspresi] frame 37/48 (913 dtk)
+[ekspresi] selesai /home/runner/work/arsip-gelap/arsip-gelap/out/adegan_menoleh_seringai.mp4: 48 frame x 3 wajah, 1203 dtk total
