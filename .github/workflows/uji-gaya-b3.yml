@@ -34,7 +34,8 @@ jobs:
         run: |
           s=$(date +%s); mkdir -p out
           git clone --depth 1 https://github.com/KlingTeam/LivePortrait ../LP
-          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null)
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgles2 libgl1 > /dev/null
+          command -v ffmpeg || sudo apt-get install -y -qq ffmpeg > /dev/null
           pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
           grep -viE "insightface|gradio" ../LP/requirements_base.txt > req.txt
           pip install -q -r req.txt onnxruntime huggingface_hub mediapipe
