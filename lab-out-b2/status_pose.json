@@ -1,0 +1,70 @@
+[
+  {
+    "modelName": "drawn_humanoid_pose_estimator",
+    "modelVersion": "1.0",
+    "modelUrl": "drawn_humanoid_pose_estimator.mar",
+    "runtime": "python",
+    "minWorkers": 4,
+    "maxWorkers": 4,
+    "batchSize": 1,
+    "maxBatchDelay": 100,
+    "responseTimeout": 120,
+    "startupTimeout": 120,
+    "maxRetryTimeoutInSec": 300,
+    "clientTimeoutInMills": 0,
+    "parallelType": "",
+    "parallelLevel": 0,
+    "deviceType": "cpu",
+    "continuousBatching": false,
+    "useJobTicket": false,
+    "useVenv": false,
+    "stateful": false,
+    "sequenceMaxIdleMSec": 0,
+    "sequenceTimeoutMSec": 0,
+    "maxNumSequence": 0,
+    "maxSequenceJobQueueSize": 0,
+    "loadedAtStartup": true,
+    "workers": [
+      {
+        "id": "9000",
+        "startTime": "2026-11-28T04:08:26.346Z",
+        "status": "UNLOADING",
+        "memoryUsage": 0,
+        "pid": 785,
+        "gpu": false,
+        "gpuUsage": "N/A"
+      },
+      {
+        "id": "9001",
+        "startTime": "2026-11-28T04:08:26.347Z",
+        "status": "UNLOADING",
+        "memoryUsage": 0,
+        "pid": 769,
+        "gpu": false,
+        "gpuUsage": "N/A"
+      },
+      {
+        "id": "9002",
+        "startTime": "2026-11-28T04:08:26.347Z",
+        "status": "UNLOADING",
+        "memoryUsage": 0,
+        "pid": 790,
+        "gpu": false,
+        "gpuUsage": "N/A"
+      },
+      {
+        "id": "9003",
+        "startTime": "2026-11-28T04:08:26.348Z",
+        "status": "UNLOADING",
+        "memoryUsage": 0,
+        "pid": 778,
+        "gpu": false,
+        "gpuUsage": "N/A"
+      }
+    ],
+    "jobQueueStatus": {
+      "remainingCapacity": 100,
+      "pendingRequests": 0
+    }
+  }
+]

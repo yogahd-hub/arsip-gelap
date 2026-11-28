@@ -1,0 +1,80 @@
+2026-11-28T04:15:10,630 [INFO ] W-9006-drawn_humanoid_detector_1.0-stdout MODEL_LOG - ModuleNotFoundError: No module named 'ts.torch_handler.mmdet_handler'
+2026-11-28T04:15:10,630 [INFO ] W-9006-drawn_humanoid_detector_1.0-stdout org.pytorch.serve.wlm.WorkerLifeCycle - Stopped Scanner - W-9006-drawn_humanoid_detector_1.0-stdout
+2026-11-28T04:15:10,640 [INFO ] W-9006-drawn_humanoid_detector_1.0-stderr org.pytorch.serve.wlm.WorkerLifeCycle - Stopped Scanner - W-9006-drawn_humanoid_detector_1.0-stderr
+2026-11-28T04:15:10,836 [INFO ] epollEventLoopGroup-3-3 ACCESS_LOG - /172.17.0.1:60530 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:15:10,836 [INFO ] epollEventLoopGroup-3-3 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839310
+2026-11-28T04:15:20,848 [INFO ] epollEventLoopGroup-3-4 ACCESS_LOG - /172.17.0.1:51102 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:15:20,848 [INFO ] epollEventLoopGroup-3-4 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839320
+2026-11-28T04:15:30,860 [INFO ] epollEventLoopGroup-3-5 ACCESS_LOG - /172.17.0.1:56002 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:15:30,860 [INFO ] epollEventLoopGroup-3-5 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839330
+2026-11-28T04:15:40,872 [INFO ] epollEventLoopGroup-3-6 ACCESS_LOG - /172.17.0.1:59674 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:15:40,872 [INFO ] epollEventLoopGroup-3-6 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839340
+2026-11-28T04:15:50,884 [INFO ] epollEventLoopGroup-3-7 ACCESS_LOG - /172.17.0.1:37902 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:15:50,884 [INFO ] epollEventLoopGroup-3-7 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839350
+2026-11-28T04:16:00,896 [INFO ] epollEventLoopGroup-3-8 ACCESS_LOG - /172.17.0.1:42720 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:16:00,897 [INFO ] epollEventLoopGroup-3-8 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839360
+2026-11-28T04:16:10,908 [INFO ] epollEventLoopGroup-3-1 ACCESS_LOG - /172.17.0.1:58042 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:16:10,908 [INFO ] epollEventLoopGroup-3-1 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839370
+2026-11-28T04:16:20,922 [INFO ] epollEventLoopGroup-3-2 ACCESS_LOG - /172.17.0.1:35790 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:16:20,922 [INFO ] epollEventLoopGroup-3-2 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839380
+2026-11-28T04:16:30,934 [INFO ] epollEventLoopGroup-3-3 ACCESS_LOG - /172.17.0.1:55362 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:16:30,934 [INFO ] epollEventLoopGroup-3-3 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839390
+2026-11-28T04:16:40,946 [INFO ] epollEventLoopGroup-3-4 ACCESS_LOG - /172.17.0.1:60718 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:16:40,946 [INFO ] epollEventLoopGroup-3-4 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839400
+2026-11-28T04:16:50,958 [INFO ] epollEventLoopGroup-3-5 ACCESS_LOG - /172.17.0.1:43702 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:16:50,958 [INFO ] epollEventLoopGroup-3-5 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839410
+2026-11-28T04:17:00,970 [INFO ] epollEventLoopGroup-3-6 ACCESS_LOG - /172.17.0.1:53088 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:17:00,970 [INFO ] epollEventLoopGroup-3-6 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839420
+2026-11-28T04:17:10,983 [INFO ] epollEventLoopGroup-3-7 ACCESS_LOG - /172.17.0.1:41484 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:17:10,983 [INFO ] epollEventLoopGroup-3-7 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839430
+2026-11-28T04:17:20,995 [INFO ] epollEventLoopGroup-3-8 ACCESS_LOG - /172.17.0.1:34342 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:17:20,995 [INFO ] epollEventLoopGroup-3-8 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839440
+2026-11-28T04:17:31,007 [INFO ] epollEventLoopGroup-3-1 ACCESS_LOG - /172.17.0.1:42834 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:17:31,007 [INFO ] epollEventLoopGroup-3-1 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839451
+2026-11-28T04:17:41,019 [INFO ] epollEventLoopGroup-3-2 ACCESS_LOG - /172.17.0.1:60464 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:17:41,019 [INFO ] epollEventLoopGroup-3-2 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839461
+2026-11-28T04:17:51,031 [INFO ] epollEventLoopGroup-3-3 ACCESS_LOG - /172.17.0.1:37018 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:17:51,031 [INFO ] epollEventLoopGroup-3-3 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839471
+2026-11-28T04:18:01,042 [INFO ] epollEventLoopGroup-3-4 ACCESS_LOG - /172.17.0.1:50796 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:18:01,043 [INFO ] epollEventLoopGroup-3-4 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839481
+2026-11-28T04:18:11,054 [INFO ] epollEventLoopGroup-3-5 ACCESS_LOG - /172.17.0.1:39462 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:18:11,054 [INFO ] epollEventLoopGroup-3-5 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839491
+2026-11-28T04:18:21,066 [INFO ] epollEventLoopGroup-3-6 ACCESS_LOG - /172.17.0.1:40456 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:18:21,066 [INFO ] epollEventLoopGroup-3-6 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839501
+2026-11-28T04:18:31,078 [INFO ] epollEventLoopGroup-3-7 ACCESS_LOG - /172.17.0.1:36048 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:18:31,079 [INFO ] epollEventLoopGroup-3-7 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839511
+2026-11-28T04:18:41,090 [INFO ] epollEventLoopGroup-3-8 ACCESS_LOG - /172.17.0.1:37594 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:18:41,090 [INFO ] epollEventLoopGroup-3-8 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839521
+2026-11-28T04:18:51,103 [INFO ] epollEventLoopGroup-3-1 ACCESS_LOG - /172.17.0.1:45880 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:18:51,103 [INFO ] epollEventLoopGroup-3-1 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839531
+2026-11-28T04:19:01,114 [INFO ] epollEventLoopGroup-3-2 ACCESS_LOG - /172.17.0.1:43940 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:19:01,114 [INFO ] epollEventLoopGroup-3-2 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839541
+2026-11-28T04:19:11,126 [INFO ] epollEventLoopGroup-3-3 ACCESS_LOG - /172.17.0.1:54040 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:19:11,126 [INFO ] epollEventLoopGroup-3-3 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839551
+2026-11-28T04:19:21,138 [INFO ] epollEventLoopGroup-3-4 ACCESS_LOG - /172.17.0.1:54542 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:19:21,138 [INFO ] epollEventLoopGroup-3-4 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839561
+2026-11-28T04:19:31,150 [INFO ] epollEventLoopGroup-3-5 ACCESS_LOG - /172.17.0.1:57702 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:19:31,150 [INFO ] epollEventLoopGroup-3-5 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839571
+2026-11-28T04:19:41,162 [INFO ] epollEventLoopGroup-3-6 ACCESS_LOG - /172.17.0.1:35676 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:19:41,162 [INFO ] epollEventLoopGroup-3-6 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839581
+2026-11-28T04:19:51,173 [INFO ] epollEventLoopGroup-3-7 ACCESS_LOG - /172.17.0.1:44604 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:19:51,174 [INFO ] epollEventLoopGroup-3-7 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839591
+2026-11-28T04:20:01,185 [INFO ] epollEventLoopGroup-3-8 ACCESS_LOG - /172.17.0.1:53702 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:20:01,185 [INFO ] epollEventLoopGroup-3-8 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839601
+2026-11-28T04:20:11,197 [INFO ] epollEventLoopGroup-3-1 ACCESS_LOG - /172.17.0.1:56384 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:20:11,197 [INFO ] epollEventLoopGroup-3-1 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839611
+2026-11-28T04:20:21,209 [INFO ] epollEventLoopGroup-3-2 ACCESS_LOG - /172.17.0.1:43574 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 1
+2026-11-28T04:20:21,209 [INFO ] epollEventLoopGroup-3-2 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839621
+2026-11-28T04:20:31,220 [INFO ] epollEventLoopGroup-3-3 ACCESS_LOG - /172.17.0.1:54716 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:20:31,221 [INFO ] epollEventLoopGroup-3-3 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839631
+2026-11-28T04:20:41,232 [INFO ] epollEventLoopGroup-3-4 ACCESS_LOG - /172.17.0.1:48618 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:20:41,232 [INFO ] epollEventLoopGroup-3-4 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839641
+2026-11-28T04:20:51,244 [INFO ] epollEventLoopGroup-3-5 ACCESS_LOG - /172.17.0.1:33264 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:20:51,244 [INFO ] epollEventLoopGroup-3-5 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839651
+2026-11-28T04:21:01,256 [INFO ] epollEventLoopGroup-3-6 ACCESS_LOG - /172.17.0.1:45504 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:21:01,256 [INFO ] epollEventLoopGroup-3-6 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839661
+2026-11-28T04:21:11,268 [INFO ] epollEventLoopGroup-3-7 ACCESS_LOG - /172.17.0.1:42514 "GET /models/drawn_humanoid_detector HTTP/1.1" 200 0
+2026-11-28T04:21:11,268 [INFO ] epollEventLoopGroup-3-7 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839671
+2026-11-28T04:21:11,276 [INFO ] epollEventLoopGroup-3-8 ACCESS_LOG - /172.17.0.1:42520 "GET /models/drawn_humanoid_pose_estimator HTTP/1.1" 200 0
+2026-11-28T04:21:11,277 [INFO ] epollEventLoopGroup-3-8 TS_METRICS - Requests2XX.Count:1.0|#Level:Host|#hostname:dffffd371551,timestamp:1795839671
+2026-11-28T04:21:11,292 [INFO ] epollEventLoopGroup-3-1 TS_METRICS - ts_inference_requests_total.Count:1.0|#model_name:drawn_humanoid_detector,model_version:default|#hostname:dffffd371551,timestamp:1795839671

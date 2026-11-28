@@ -3,3 +3,8 @@ deteksi gagal/timeout
 deteksi: 600 dtk
 render zombie: 0 dtk
 render melambai: 1 dtk
+persiapan server: 611 dtk
+deteksi gagal/timeout
+deteksi: 600 dtk
+render zombie: 0 dtk
+render melambai: 0 dtk
