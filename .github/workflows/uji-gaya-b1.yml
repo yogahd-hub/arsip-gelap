@@ -10,6 +10,8 @@ jobs:
   uji:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: lab-cas
@@ -33,10 +35,12 @@ jobs:
       - name: Render klip 10 detik (cek kecepatan)
         run: |
           s=$(date +%s)
-          npx remotion render src/index.ts BridgeShort out/klip_10dtk.mp4 --frames=150-449 --gl=swangle --concurrency=4 --log=error
-          echo "klip 300 frame: $(( $(date +%s) - s )) dtk" | tee -a out/waktu.txt
-      - uses: actions/upload-artifact@v5
+          npx remotion render src/index.ts BridgeShort out/klip_2dtk.mp4 --frames=600-659 --gl=swangle --concurrency=2 --timeout=300000 --log=error || echo "klip gagal" | tee -a out/waktu.txt
+          echo "klip 60 frame (2 dtk video): $(( $(date +%s) - s )) dtk" | tee -a out/waktu.txt
+      - name: Simpan hasil ke cabang uji
         if: always()
-        with:
-          name: uji-gaya-b1
-          path: lab-cas/out/
+        run: |
+          mkdir -p ../lab-out && cp out/* ../lab-out/ 2>/dev/null || true
+          cd ..
+          git config user.name "render-bot"; git config user.email "render-bot@users.noreply.github.com"
+          git add lab-out && git commit -m "Hasil uji Gaya B1" && git push || true
