@@ -6,3 +6,9 @@
 - Kecepatan di GitHub (tanpa GPU): ±16 dtk per frame → video 67 dtk ≈ 9 jam (lebih dari batas 6 jam per proses; harus dibagi ke banyak proses paralel).
 - Setiap video baru = Claude menulis ulang kode dunia/tokoh/kamera + QA berulang (boros kuota Claude, tidak bisa dari JSON).
 - Cocok untuk: proyek edukasi/sejarah/sains bergaya kartun lucu, bila render di PC dengan GPU.
+
+## facebookresearch/AnimatedDrawings (Meta, MIT) — diuji 28 Nov 2026, DILEWATI untuk Arsip Gelap
+- Isi: deteksi tokoh di gambar → rangka otomatis → digerakkan rekaman gerak (zombie, melambai, lompat, dansa).
+- Hasil uji (cabang `uji-gaya-b2`, folder `lab-ad/`, hasil `lab-out-b2/`): deteksi tokoh gaya 3D akurat (99,7%), deteksi 5 dtk, render ±45 dtk per gerakan, tapi tampak seperti boneka kertas (badan gepeng saat menyamping, kaki melengkung), wajah diam.
+- Catatan teknis: Dockerfile asli sudah tidak bisa di-build; pakai `lab-ad/Dockerfile` (python:3.8-slim, torchserve 0.7.1, libgl1). Persiapan server ±12 menit.
+- Mungkin cocok untuk: sosok kecil/jauh yang berjalan, animasi gambar anak-anak, konten lucu.
