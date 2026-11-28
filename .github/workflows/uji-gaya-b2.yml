@@ -56,11 +56,7 @@ jobs:
         run: |
           cd ../AD/examples
           s=$(date +%s)
-          timeout 600 python -c "
-import logging, sys; logging.basicConfig(stream=sys.stdout, level=logging.INFO)
-from image_to_annotations import image_to_annotations
-image_to_annotations('$GITHUB_WORKSPACE/lab-ad/work/gadis_putih.png', '$GITHUB_WORKSPACE/lab-out-b2/zombie')
-" || echo "deteksi gagal/timeout" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
+          timeout 600 python -u $GITHUB_WORKSPACE/lab-ad/deteksi.py $GITHUB_WORKSPACE/lab-ad/work/gadis_putih.png $GITHUB_WORKSPACE/lab-out-b2/zombie || echo "deteksi gagal/timeout" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
           echo "deteksi: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
           ls -la $GITHUB_WORKSPACE/lab-out-b2/zombie || true
 
@@ -71,15 +67,11 @@ image_to_annotations('$GITHUB_WORKSPACE/lab-ad/work/gadis_putih.png', '$GITHUB_W
         run: |
           cd ../AD/examples
           mkdir -p $GITHUB_WORKSPACE/lab-out-b2/melambai
-          cp $GITHUB_WORKSPACE/lab-out-b2/zombie/{char_cfg.yaml,texture.png,mask.png} $GITHUB_WORKSPACE/lab-out-b2/melambai/ 2>/dev/null || true
+          cp $GITHUB_WORKSPACE/lab-out-b2/zombie/char_cfg.yaml $GITHUB_WORKSPACE/lab-out-b2/zombie/texture.png $GITHUB_WORKSPACE/lab-out-b2/zombie/mask.png $GITHUB_WORKSPACE/lab-out-b2/melambai/ 2>/dev/null || true
           for m in zombie:zombie melambai:wave_hello; do
             d=${m%%:*}; mo=${m##*:}
             s=$(date +%s)
-            timeout 900 python -u -c "
-import logging, sys; logging.basicConfig(stream=sys.stdout, level=logging.INFO)
-from annotations_to_animation import annotations_to_animation
-annotations_to_animation('$GITHUB_WORKSPACE/lab-out-b2/$d', 'config/motion/$mo.yaml', 'config/retarget/fair1_ppf.yaml')
-" 2>&1 | tail -30 || true
+            timeout 900 python -u $GITHUB_WORKSPACE/lab-ad/animasi.py $GITHUB_WORKSPACE/lab-out-b2/$d config/motion/$mo.yaml config/retarget/fair1_ppf.yaml 2>&1 | tail -30 || true
             echo "render $d: $(( $(date +%s) - s )) dtk" | tee -a $GITHUB_WORKSPACE/lab-out-b2/waktu.txt
           done
 
