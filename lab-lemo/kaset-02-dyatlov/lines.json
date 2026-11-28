@@ -1,0 +1,9 @@
+[
+ {"id": "o1", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Ruang arsip. Berkas tahun sembilan belas lima puluh sembilan.", "asr": "Ruang arsip. Berkas tahun 1959."},
+ {"id": "o2", "voice": "id-ID-ArdiNeural", "rate": "-8%", "text": "Celah Dyatlov. Sembilan pendaki tewas dalam satu malam.", "asr": "Celah Dyatlov. 9 pendaki tewas dalam satu malam."},
+ {"id": "o3", "voice": "id-ID-ArdiNeural", "rate": "-10%", "text": "Tenda mereka dirobek dari dalam."},
+ {"id": "o4", "voice": "id-ID-ArdiNeural", "rate": "-12%", "text": "Mereka lari tanpa sepatu. Di bawah minus dua puluh lima derajat.", "asr": "Mereka lari tanpa sepatu. Di bawah minus 25 derajat."},
+ {"id": "c1", "voice": "id-ID-GadisNeural", "rate": "-28%", "pitch": "-8Hz", "text": "Pak Darto."},
+ {"id": "o5", "voice": "id-ID-ArdiNeural", "rate": "-12%", "text": "Jangan dijawab."},
+ {"id": "c2", "voice": "id-ID-GadisNeural", "rate": "-22%", "pitch": "-6Hz", "text": "Pak Darto."}
+]

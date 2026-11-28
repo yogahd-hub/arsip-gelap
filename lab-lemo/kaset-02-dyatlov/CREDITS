@@ -1,0 +1,14 @@
+Piket Malam — film uji (cerita fiksi), Arsip Gelap
+
+Kode & teknik
+- Gaya "Liminal Found Footage" dan alat render dari library Lemo-Opuscar (github.com/lemomo-ai/lemo-opuscar), kode MIT.
+  vhs.js, osd.js, figures.js, thing2d.js dan teknik pencahayaan world.js diadaptasi dari demo gaya tersebut (MIT).
+  Panduan gaya (STYLE.md) CC BY-NC 4.0 + izin tambahan untuk membuat film sendiri, termasuk film komersial.
+- three.js (MIT), dirender lewat Chrome headless.
+
+Font
+- IBM Plex Mono, IBM Plex Sans, IBM Plex Sans Condensed — SIL Open Font License 1.1 (fonts/OFL-IBMPlex.txt), dari github.com/google/fonts.
+
+Suara
+- Narasi: Microsoft Edge TTS (edge-tts), suara id-ID-ArdiNeural dan id-ID-GadisNeural (layanan online Microsoft; cek sendiri ketentuannya sebelum dipakai komersial).
+- Semua efek suara dibuat prosedural dengan kode (core/audio/sfx.py, sampler.room). Tanpa musik.
