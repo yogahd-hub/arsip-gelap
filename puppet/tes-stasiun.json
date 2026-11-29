@@ -1,0 +1,16 @@
+{
+  "nama": "tes-puppet-stasiun",
+  "latar": "puppet/aset/latar.jpg",
+  "karakter": "puppet/aset/karakter.jpg",
+  "karakter_bicara": "puppet/aset/karakter_bicara.jpg",
+  "lentera": [584, 820],
+  "posisi_jauh": {"x": 820, "kaki": 1300, "tinggi": 500},
+  "posisi_dekat": {"x": 540, "kaki": 2200, "tinggi": 1750},
+  "narasi": [
+    "Stasiun ini sudah mati sejak puluhan tahun lalu.",
+    "Tapi penjaga malam di sini selalu bilang hal yang sama.",
+    "Setiap tengah malam, ada perempuan bergaun putih menunggu kereta terakhir.",
+    "Dan dia tidak suka diperhatikan."
+  ],
+  "ucapan_hantu": "Kamu... nunggu kereta juga?"
+}
