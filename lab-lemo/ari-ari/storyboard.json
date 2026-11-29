@@ -1,0 +1,244 @@
+{
+ "judul": "Ari-ari, Adik Sang Bayi",
+ "cover_text": "ARI-ARI|[ADIK] SANG BAYI|ATAU SEKADAR PLASENTA?",
+ "cover_tag": "TRADISI JAWA",
+ "cta": [
+  "Di daerahmu, ari-ari",
+  "dikubur dengan cara apa?",
+  "Tulis di komentar"
+ ],
+ "voice": "id-ID-GadisNeural",
+ "rate": "-4%",
+ "scenes": [
+  {
+   "img": "01",
+   "px": true,
+   "cam": "push",
+   "fx": [
+    "lamp"
+   ],
+   "text": "Saat bayi lahir, ia tidak keluar sendirian.",
+   "sub": "Saat bayi lahir, ia tidak keluar sendirian.",
+   "hl": [
+    "sendirian"
+   ],
+   "lamp": [
+    0.185,
+    0.76
+   ]
+  },
+  {
+   "img": "02",
+   "px": true,
+   "cam": "zoom_out",
+   "fx": [
+    "orb",
+    "sparkle"
+   ],
+   "text": "Orang Jawa menyebut yang menyusul itu ari-ari, sang adik bayi.",
+   "sub": "Orang Jawa menyebut yang menyusul itu ari-ari, sang adik bayi.",
+   "hl": [
+    "ari-ari",
+    "adik"
+   ],
+   "lamp": [
+    0.92,
+    0.6
+   ],
+   "label": "ARI-ARI",
+   "kicker": "adik sang bayi"
+  },
+  {
+   "img": "03",
+   "px": true,
+   "cam": "pan_lr",
+   "fx": [
+    "lamp"
+   ],
+   "text": "Karena itu, ari-ari tidak boleh dibuang sembarangan.",
+   "sub": "Karena itu, ari-ari tidak boleh dibuang sembarangan.",
+   "hl": [
+    "sembarangan"
+   ],
+   "lamp": [
+    0.12,
+    0.72
+   ]
+  },
+  {
+   "img": "04",
+   "px": true,
+   "cam": "push",
+   "fx": [
+    "steam"
+   ],
+   "text": "Ia dibersihkan, lalu dimasukkan ke dalam kendil tanah liat.",
+   "sub": "Ia dibersihkan, lalu dimasukkan ke dalam kendil tanah liat.",
+   "hl": [
+    "kendil"
+   ],
+   "label": "KENDIL",
+   "kicker": "wadah tanah liat"
+  },
+  {
+   "img": "05",
+   "px": true,
+   "cam": "pan_down",
+   "fx": [
+    "petals"
+   ],
+   "text": "Ditemani garam kasar, bunga, dan secarik tulisan.",
+   "sub": "Ditemani garam kasar, bunga, dan secarik tulisan.",
+   "hl": [
+    "bunga",
+    "tulisan"
+   ]
+  },
+  {
+   "img": "06",
+   "px": true,
+   "cam": "zoom_out",
+   "fx": [
+    "sparkle"
+   ],
+   "text": "Konon, agar kelak sang anak pandai.",
+   "sub": "Konon, agar kelak sang anak pandai.",
+   "hl": [
+    "konon",
+    "pandai"
+   ]
+  },
+  {
+   "img": "07",
+   "px": true,
+   "cam": "pan_lr",
+   "fx": [
+    "dust"
+   ],
+   "text": "Sang ayah lalu menguburnya di dekat rumah.",
+   "sub": "Sang ayah lalu menguburnya di dekat rumah.",
+   "hl": [
+    "menguburnya"
+   ],
+   "label": "DIKUBUR",
+   "kicker": "di dekat rumah"
+  },
+  {
+   "img": "08",
+   "px": true,
+   "cam": "push",
+   "fx": [
+    "fireflies",
+    "lamp"
+   ],
+   "text": "Di atasnya, lampu kecil dinyalakan setiap malam.",
+   "sub": "Di atasnya, lampu kecil dinyalakan setiap malam.",
+   "hl": [
+    "lampu"
+   ],
+   "lamp": [
+    0.49,
+    0.69
+   ],
+   "label": "LAMPU",
+   "kicker": "menyala tiap malam"
+  },
+  {
+   "img": "09",
+   "px": false,
+   "cam": "push",
+   "fx": [
+    "fireflies",
+    "lamp",
+    "mist"
+   ],
+   "text": "Konon, sang adik ikut menjaga kakaknya dari gangguan tak kasatmata.",
+   "sub": "Konon, sang adik ikut menjaga kakaknya dari gangguan tak kasatmata.",
+   "hl": [
+    "menjaga",
+    "kasatmata"
+   ],
+   "lamp": [
+    0.26,
+    0.82
+   ],
+   "label": "PENJAGA",
+   "kicker": "diyakini melindungi"
+  },
+  {
+   "img": "10",
+   "px": false,
+   "cam": "still",
+   "fx": [
+    "mist",
+    "lamp"
+   ],
+   "text": "Ilmu pengetahuan tidak bisa membuktikan itu.",
+   "sub": "Ilmu pengetahuan tidak bisa membuktikan itu.",
+   "hl": [
+    "tidak"
+   ],
+   "lamp": [
+    0.65,
+    0.71
+   ]
+  },
+  {
+   "img": "11",
+   "px": true,
+   "cam": "push",
+   "fx": [
+    "pulse",
+    "sparkle"
+   ],
+   "text": "Tapi ilmu membuktikan satu hal. Sembilan bulan, dialah yang menyalurkan napas dan makanan bagi bayi.",
+   "sub": "Tapi ilmu membuktikan satu hal. Sembilan bulan, dialah yang menyalurkan napas dan makanan bagi bayi.",
+   "hl": [
+    "napas",
+    "makanan"
+   ],
+   "label": "PLASENTA",
+   "kicker": "nadi kehidupan"
+  },
+  {
+   "img": "12",
+   "px": true,
+   "cam": "pan_lr",
+   "fx": [
+    "rays",
+    "petals",
+    "lamp"
+   ],
+   "text": "Maka wajar ia dikubur dengan hormat.",
+   "sub": "Maka wajar ia dikubur dengan hormat.",
+   "hl": [
+    "hormat"
+   ],
+   "lamp": [
+    0.31,
+    0.97
+   ],
+   "label": "HORMAT",
+   "kicker": "bukan dibuang"
+  },
+  {
+   "img": "13",
+   "px": true,
+   "cam": "zoom_out",
+   "fx": [
+    "rays",
+    "birds"
+   ],
+   "text": "Seperti melepas saudara yang sudah berjasa.",
+   "sub": "Seperti melepas saudara yang sudah berjasa.",
+   "hl": [
+    "saudara",
+    "berjasa"
+   ]
+  }
+ ],
+ "sumber": [
+  "Jurnal Baradha UNESA: Tradisi Mendem Ari-ari dan Krayahan (ubarampe kendil, uyah grosok, bunga, tulisan)",
+  "Proceedings UPI Riksa Bahasa: Ritual Mendem Ari-ari, Tumpang Malang (ari-ari disebut adik bayi; plasenta menyalurkan oksigen)"
+ ]
+}
