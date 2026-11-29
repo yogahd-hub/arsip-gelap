@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       config:
-        description: "File config puppet (contoh: puppet/tes-stasiun.json)"
+        description: "File config (episode: puppet/ep-tes-stasiun.json, 1 scene: puppet/tes-stasiun.json)"
         required: false
-        default: "puppet/tes-stasiun.json"
+        default: "puppet/ep-tes-stasiun.json"
 
 concurrency:
   group: puppet
@@ -29,7 +29,9 @@ jobs:
           pip install -q pillow numpy opencv-python-headless edge-tts
 
       - name: Render
-        run: python puppet/render_puppet.py "${{ github.event.inputs.config || 'puppet/tes-stasiun.json' }}"
+        run: |
+          CFG="${{ github.event.inputs.config || 'puppet/ep-tes-stasiun.json' }}"
+          if grep -q '"scenes"' "$CFG"; then python puppet/render_episode.py "$CFG"; else python puppet/render_puppet.py "$CFG"; fi
 
       - name: Simpan di Releases
         env:

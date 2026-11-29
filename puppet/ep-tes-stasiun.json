@@ -1,0 +1,25 @@
+{
+  "nama": "ep-tes-stasiun",
+  "grid": "puppet/aset/grid/stasiun-grid.jpg",
+  "karakter": "puppet/aset/karakter.jpg",
+  "karakter_bicara": "puppet/aset/karakter_bicara.jpg",
+  "scenes": [
+    {"latar": "grid:1", "lampu": [810, 565], "cam": "push", "fokus": [540, 1000],
+     "narasi": ["Di ujung jalan desa ini, ada stasiun tua yang sudah puluhan tahun ditutup."]},
+    {"latar": "grid:2", "cam": "pan_left", "fokus": [540, 1000],
+     "sosok": {"x": 968, "kaki": 1140, "tinggi": 300, "samar": true},
+     "narasi": ["Warga bilang, ruang tunggunya tidak pernah benar-benar kosong."]},
+    {"latar": "grid:3", "cam": "push", "fokus": [780, 520], "fx": ["kedip"],
+     "narasi": ["Jam di loket berhenti di angka yang sama, sejak malam terakhir stasiun ini beroperasi."]},
+    {"latar": "puppet/aset/latar.jpg", "lampu": [584, 820], "cam": "push", "fokus": [820, 1020],
+     "sosok": {"x": 820, "kaki": 1300, "tinggi": 500},
+     "narasi": ["Penjaga malam sering melihat perempuan bergaun putih di peron.", "Menunggu kereta terakhir."]},
+    {"latar": "grid:4", "cam": "push", "fokus": [545, 950],
+     "sosok": {"x": 545, "kaki": 1195, "tinggi": 430, "samar": true},
+     "narasi": ["Kereta itu tidak pernah datang.", "Tapi pintu gerbongnya, selalu terbuka."]}
+  ],
+  "akhir": {
+    "ucapan": "Kamu... mau ikut naik?",
+    "posisi_dekat": {"x": 540, "kaki": 2200, "tinggi": 1750}
+  }
+}
