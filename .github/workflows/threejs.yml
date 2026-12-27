@@ -1,10 +1,11 @@
-name: Uji Three.js (milk door)
+name: Uji Three.js (rumah potong)
 on:
   push:
     branches: ["uji-threejs"]
     paths: ["threejs/**", ".github/workflows/threejs.yml"]
 permissions:
   contents: write
+env: {FN: film, QX: "&land=1", RW: "1920", N: "336"}
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -17,21 +18,16 @@ jobs:
         with: {sparse-checkout: threejs}
       - name: Pasang
         run: |
-          (command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null)) &
           pip install -q --break-system-packages playwright
           if command -v google-chrome >/dev/null; then echo "CH=chrome" >> $GITHUB_ENV; else python3 -m playwright install --with-deps chromium; fi
-          wait
-      - name: Render 60 frame
+      - name: Render selang-seling (tiap mesin dapat adegan berat dan ringan)
         working-directory: threejs/milk-door
         run: |
-          S=$(( ${{ matrix.k }} * 60 ))
-          python3 render.py $S $((S+30)) 8151 & A=$!
-          python3 render.py $((S+30)) $((S+60)) 8152 & B=$!
+          python3 render.py ${{ matrix.k }} $N 8151 32 & A=$!
+          python3 render.py $(( ${{ matrix.k }} + 16 )) $N 8152 32 & B=$!
           wait $A; wait $B
-          test $(ls fr | wc -l) = 60
-          mkdir -p seg; ffmpeg -v error -framerate 24 -start_number $S -i fr/%05d.jpg -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p seg/$(printf %02d ${{ matrix.k }}).mp4
       - uses: actions/upload-artifact@v4
-        with: {name: "seg-${{ matrix.k }}", path: threejs/milk-door/seg, retention-days: 3}
+        with: {name: "fr-${{ matrix.k }}", path: threejs/milk-door/fr, retention-days: 1, compression-level: 0}
   sambung:
     needs: render
     runs-on: ubuntu-latest
@@ -39,11 +35,10 @@ jobs:
       - uses: actions/checkout@v5
         with: {sparse-checkout: threejs}
       - uses: actions/download-artifact@v4
-        with: {pattern: "seg-*", merge-multiple: true, path: seg}
+        with: {pattern: "fr-*", merge-multiple: true, path: fr}
       - run: |
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null)
-          test $(ls seg/*.mp4 | wc -l) = 16
-          for f in seg/*.mp4; do echo "file '$f'"; done > l.txt
-          ffmpeg -v error -f concat -safe 0 -i l.txt -i threejs/milk-door/audio.m4a -map 0:v -map 1:a -c copy -t 40 -movflags +faststart milk-door-threejs-v2.mp4
-          gh release create "uji-threejs-${{ github.run_number }}" milk-door-threejs-v2.mp4 --target uji-threejs --prerelease --title "Uji Three.js - Milk Door (visual baru)" --notes "Tes 40 detik, 1080x1920, 24 fps"
+          test $(ls fr | wc -l) = $N
+          ffmpeg -v error -framerate 24 -i fr/%05d.jpg -i threejs/milk-door/rumah.m4a -c:v libx264 -preset medium -crf 17 -pix_fmt yuv420p -c:a copy -t 14 -movflags +faststart rumah-potong-3d.mp4
+          gh release create "uji-rumah-${{ github.run_number }}" rumah-potong-3d.mp4 --target uji-threejs --prerelease --title "Uji Rumah Potong 3D (16:9)" --notes "Tes 14 detik, 1920x1080, 24 fps, efek suara CC0 dari SoundKit"
         env: {GH_TOKEN: "${{ github.token }}"}
