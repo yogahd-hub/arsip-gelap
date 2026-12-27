@@ -1,0 +1,1 @@
+{"name":"milk-door","private":true,"scripts":{"build":"esbuild main.js --bundle --minify --outfile=b.js"},"dependencies":{"three":"0.170.0","n8ao":"2.1.2","postprocessing":"*"},"devDependencies":{"esbuild":"*"}}
